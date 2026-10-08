@@ -48,7 +48,7 @@ After the agent exits, the separate official checker judges correctness.
 | `src/agenthon_agent/execution.py` | `validate_runtime()` checks the required container/kernel support before model spending. `execute_python()` launches Python with a small environment, restricted filesystem/system calls, resource limits and a deadline. `_collect_output()` captures bounded stdout/stderr and cleans up on timeout. Infrastructure failures differ from script failures. |
 | `src/agenthon_agent/outputs.py` | `validate_outputs()` enforces basic output safety: file count/size, regular files, safe names, no links or verifier reward files, and finite valid JSON. It does not know the required financial answer or fully validate every file format. |
 | `Dockerfile`, dependency locks | Package Python, libraries and agent source for Linux/amd64 so the evaluation runner does not install packages at task time. Exact dependency hashes improve repeatability. The base now pins the digest resolved by the verified builds; the published participant-image digest remains a later release step. |
-| `.github/workflows/contract.yml` | Manually runs host-safe tests, builds the image and probes Linux confinement/numerical libraries with synthetic inputs and a mock model. It does not publish an image or submit to Agenthon. Hosted execution requires the cost/account check described in project status. |
+| `.github/workflows/contract.yml` | Manually runs host-safe tests, builds the image and probes Linux confinement/numerical libraries, orchestration and the actual CLI/HTTP client using synthetic inputs. It does not publish an image or submit to Agenthon. Hosted execution requires the cost/account check described in project status. |
 
 One important limit: text previews are context selection, not complete data ingestion by the model. Generated Python must inspect full staged files. This saves prompt space, but a misleading preview or truncated instructions can cause a wrong solution. We should improve this only after observing failures.
 
@@ -99,6 +99,7 @@ The runner fails closed: Windows host execution is refused, and unsupported Linu
 | Organizer deterministic example plus adapted public checks | The reviewed example's local interface/output behavior | Our agent's autonomous solving, House use or an official score |
 | Docker build | Dependencies/source can be packaged by that builder | Runtime permissions, model access or a solved task |
 | Synthetic Linux probe | Specific filesystem/network/process restrictions and numerical operations on that kernel | Every possible escape or correct finance answers |
+| Synthetic HTTP/CLI integration | Real argument parsing, request serialization, compatible-response parsing and restricted execution through a loopback mock | House service access/inference, organizer proxy routing or benchmark correctness |
 | Real House public-task run plus public checker | End-to-end behavior and correctness on that public task/checker version | Hidden-task generalization or official leaderboard standing |
 | Accepted Development run | Official admissibility and whatever score the organizer actually reports | A guarantee about a different image or Final evaluation |
 
@@ -127,6 +128,51 @@ The overall workflow still failed at **artifact upload**: the host uploader rece
 **EXP-004 — preserve evidence after execution.** Revision `8c61f44` adds a host-side ownership handoff for the two fixed synthetic evidence directories **after containers exit**, while keeping child UID, umask and restrictions unchanged. It also pins the already-resolved base-image digest; the intended base content is unchanged. This separates runtime privacy from later access by the trusted evidence uploader. It does not give generated code broader access. Run `37824815270` passed every stage: the same computation/protection probes, 66 tests/86 subtests and successful evidence upload. The job took 71 seconds; its ZIP was 3,046 bytes. Downloaded artifacts were read back locally: the toy result is 10 and Parquet rows are `[1, 2]`. This final green status includes evidence collection, rather than hiding its earlier failure.
 
 The engineering lesson is to classify failures by boundary: packaging → runtime startup → script execution → output checks → evidence collection. Use logs to choose the next hypothesis, change its smallest relevant cause, then repeat comparable inputs. These results establish the tested behavior on this GitHub runner. They do not establish genuine House solving, financial accuracy, organizer-kernel support or submission acceptance.
+
+## Case study: test the actual HTTP client without claiming model capability
+
+**Objective and reason.** EXP-20261009-001 closes a gap left by injecting a `MockHouse` object directly into `solve()`: that earlier test exercised orchestration but skipped real HTTP serialization, response parsing, environment configuration and successful CLI argument handling. The new probe keeps the production client and CLI unchanged while replacing the remote service with a small local HTTP server. It adds no agent dependency. The trusted probe is outside the submission image.
+
+**Inputs and reconstruction.** Revision `9f9627d`, run `37827709463`, uses `scripts/http_cli_probe.py` under the same hardened Linux container. `/input` is mounted read-only and contains instructions to sum `data.json`, with values `[2, 3, 5]`. The only expected deliverable is `results.json` containing `{"total": 10}`. Reconstruct the run from the workflow's “Probe exact solve CLI and real HTTP client with loopback mock” step; it mounts probe tooling at `/checks`, output at `/app/output`, and evidence separately at `/evidence`.
+
+The probe performs these stages:
+
+1. Start a separate server process bound to `127.0.0.1` on an available port, and wait for its complete readiness record. A separate process keeps the CLI launcher single-threaded for its pre-execution sandbox setup.
+2. Inject a synthetic model alias and bearer credential, plus that local endpoint. Configure an unusable proxy at `127.0.0.1:1`, with `NO_PROXY=127.0.0.1,localhost` in both uppercase and lowercase forms. The production client keeps urllib's environment handling; matching bypass settings allow this local connection.
+3. Launch the real command as a subprocess:
+
+   ```text
+   python -m agenthon_agent.cli solve --task-dir /input --out /app/output
+   ```
+
+4. The real `HouseClient` sends `POST /v1/chat/completions`. The server checks bearer matching without logging the credential, JSON content type, task context, and the exact payload: model `synthetic-http-probe`, `max_tokens=4000`, `n=1`, `temperature=0`, `seed=42`, and `enable_thinking=false`. The server returns a compatible completion containing fixed toy Python code; it performs no inference.
+5. The agent parses that response, executes the returned code under the child sandbox and validates its deliverable. The toy code asserts that no model or proxy environment variables reached the child. The probe checks exit status, stderr diagnostic, empty stdout, request count and exact output contents.
+
+**Two boundaries matter.** Docker `--network=none` removes external connectivity but retains loopback inside the container, so the trusted CLI can contact this local fixture. The generated child additionally has network system calls denied by seccomp and receives no model credentials/proxies. Parent communication and child computation have different privileges. The successful proxy fixture supports this loopback bypass path; it does not verify a real organizer proxy or every non-exempt routing case.
+
+Image inspection separately asserts user `65534:65534` and entrypoint `['python', '-m', 'agenthon_agent.cli']`. The probe wrapper overrides the Docker entrypoint to start its trusted fixture, then invokes that same module with the exact solve arguments. This checks entrypoint metadata and real CLI execution; it is not a claim that a genuine House service was reached through an untouched production launch.
+
+**Actual result and interpretation.** The hosted run passed, including **66 unit tests and 86 subtests** and the existing Linux probes. The HTTP/CLI subprocess exited **0** in **0.5487 seconds**, sent one request, and the server received one. The sole deliverable was `{"total": 10}`; stdout was empty and stderr contained the completion diagnostic. The separate `http-cli.json` evidence explicitly records `synthetic_only: true` and `house_model: "not tested"`. It was archived under `runs/ci-37827709463/artifacts/contract-check-evidence/runs/http-evidence/`, alongside the separate output artifact and workflow log.
+
+This establishes a working compatible transport and execution path with a deterministic fixture. Request parameters were verified, not used by a real model. The next evidence level is an authorized genuine House attempt, followed by public-task checking; there is still no House-solving pass, finance score or official acceptance from this experiment.
+
+## How the release and team proof fit together
+
+The prepared release sequence is build → test that image → inspect source/dependency notices → push → record registry digest → approve public visibility → pull without credentials and test again → pack the descriptor/proof → approve upload. These are separate evidence levels. The new workflows are saved and syntax-checked; neither has run. No participant image, real team ZIP or score exists.
+
+`release.yml` builds exactly once because rebuilding between testing and pushing can produce different bytes, even from the same source. Python wheels are pinned with hashes and the base has a digest; the Debian package installation can still change. Record its actual versions, retest each release, and retain its registry digest. A local Docker image ID hashes the image configuration; the registry manifest digest identifies the pullable image manifest and layers. Use the pushed `RepoDigest` in the descriptor, never substitute the local ID or the base digest.
+
+`image_inventory.py` reads installed metadata without importing scientific packages or using the network. It records notices/version information and hashes participant files; the workflow compares these against the checkout. An unexpected participant file aborts release. The inventory is evidence for review, not a legal judgment. A license notice must travel in the image. The participant license is still undecided; the proposed workflow stops until it is selected and copied into the build. Agenthon's licensing policy does not require public licensing merely to enter. A public-image/MIT route would be a voluntary choice.
+
+Source repository visibility and package visibility are different. Keeping GitHub source private while making the container public still exposes `/opt/agent/src` to anyone who pulls it. GitHub documents public package visibility as irreversible. The initial push workflow checks private visibility and makes no visibility change. The later `anonymous-pull.yml` uses an empty Docker credential directory and never logs in; it pulls the recorded digest and checks its source/license labels, then runs that source revision's probes. This catches an image that works for its authenticated owner but cannot be pulled by organizers. Registry container storage/bandwidth is currently free; standard Actions jobs still consume included minutes, with our $0 paid-overage stop retained.
+
+The submission has two different hashes. `descriptor_digest` covers the canonical descriptor object without that self-referential field. The claim's `descriptor_sha256` covers the **exact serialized bytes** stored as `submission.json`. Adding whitespace can leave the canonical object digest unchanged while breaking the claim binding; our tamper test checks this distinction.
+
+`prepare_descriptor.py` writes only the ten non-secret preparation fields from an explicit real image reference and license choice. It omits `team_id` and `descriptor_digest`; the official `qfbench2 submission pack` command reads the Team Key in a hidden terminal prompt, derives the alias, seals the descriptor and writes `submission.json` plus `team-claim.json`. The claim contains an HMAC proof, not the key. An existing conflicting alias is refused rather than overwritten, so copying the fixture's team alias is unsafe. The preparation body remains unchanged; inspect the sealed ZIP members, not the input body, for final validation.
+
+`check_submission_zip.py` checks bounded/exact members, duplicate fields, canonical schema and self-digest, Track 1 Development metadata, House disclosure, claim shape/team number and byte binding. It reads no key, so it cannot authenticate the HMAC or derive/check the real alias from credentials. Organizers do that against the registered key. The tool also cannot prove House usage or image availability. Its synthetic tests use a never-registered test key and digest; passing them validates the packaging mechanism only.
+
+The public CodaBench overview mentions gVisor, while the freshly checked official Development runtime guide explicitly selects runc. Keep this discrepancy visible rather than pretending that our hosted runc result establishes organizer Landlock support or Final runtime behavior. No gVisor experiment has been run.
 
 ## Study roadmap after the immediate blocker
 
