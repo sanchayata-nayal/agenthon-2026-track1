@@ -31,9 +31,10 @@ Target: a validated Development artifact by October 11–12. Registration/Develo
 
 - [x] Participant code license selected by user: MIT, October 9. ChatGPT/Codex development assistance disclosed; third-party notice inventory still requires actual release review.
 - [x] User approves prepared private GHCR build/test/push, October 9. Public visibility or organizer-confirmed confidential handoff remains separate.
-- [x] Release and anonymous-pull workflows prepared; manual only, exact source/digest inputs, 25-minute caps, small one-day evidence. Local syntax checks pass; neither dispatched.
-- [x] Chosen root LICENSE added, Docker allowlist updated, `/opt/agent/LICENSE` copy configured; actual image hash verification remains pending release.
-- [ ] Actual offline dependency/notice inventory reviewed before public visibility.
+- [x] Release and anonymous-pull workflows prepared; manual only, exact source/digest inputs, 25-minute caps, small one-day evidence. Release run 37833749802 passed all stages; anonymous-pull workflow remains undispatched.
+- [x] Chosen root LICENSE added, Docker allowlist updated, `/opt/agent/LICENSE` copy/hash verified in the actual release image.
+- [x] Actual offline inventory reviewed: 29 Python/97 Debian packages and retained notice paths, all nine participant file hashes match. This is metadata/notice-availability evidence, not a legal audit; dependency terms remain separate.
+- [x] Image privately pushed and registry digest recorded in EXP-20261009-003; package API confirms private, tested/pushed image IDs match.
 - [ ] If GHCR public route selected, explicitly approve exposed container source and irreversible public package visibility; repository may stay private.
 - [ ] Actual image pushed and digest recorded; anonymous pull tested for public image, or exact mirror reference confirmed by organizers.
 - [x] Portable Python 3.13.7 and `.venv313` provisioned; released toolkit v2.6.0 installed; contract version 1.1.0 and exemplar card verified.
