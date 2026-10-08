@@ -1,6 +1,7 @@
 # Allowlist keeps practice tasks, verifier code, logs and local secrets out.
 **
 !Dockerfile
+!LICENSE
 !requirements-runtime.txt
 !requirements-runtime.lock
 !src/

@@ -10,4 +10,5 @@ Build a compliant Agenthon Track 1 submission and teach the user to rebuild, deb
 - Use the organizer's House model in scored runs; no runtime vendor-model fallback or package downloads.
 - User authorized a private agenthon-2026-track1 GitHub repository, source push and prepared Actions checks, conditional on confirming included allowance and zero paid usage. Do not enable paid services, larger runners or overage spending. Verify account billing controls before dispatch.
 - Approval is still required before publishing an image or uploading a competition submission. Existing authorizations persist; do not ask again for the same authorized action.
+- On October 9 the user approved MIT for participant code and the prepared private GHCR release. Apply its notice and run that bounded build/test/private-push flow after cost checks. Public package visibility and competition upload remain separate approvals.
 - At session end report Completed, Current state, Next action and Deadline risk.

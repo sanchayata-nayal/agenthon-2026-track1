@@ -23,6 +23,7 @@ Last updated: October 9, 2026 (IST). Target: tested Development artifact by Octo
 - Hosted Linux image builds and platform/label/no-volume checks passed. After a narrow CPython/seccomp error-response repair, synthetic confinement, mocked solve, numerical-library/Parquet/JIT, bounded-log and timeout checks passed. Final run `37824815270` succeeded at `8c61f44221f441d95ee9dd9ba93be096a2a97376`, including the verified base digest and evidence ownership/archive step. Downloaded four small evidence files and logs; trusted local JSON/Parquet readback passed.
 - Exact solve CLI and real HTTP client passed against a clearly labelled loopback mock in run `37827709463` at `9f9627dbbb6a702492fd9cdd2f4b796ca076e2b0`: one request, exit 0, total 10, 0.5487 s, NO_PROXY bypass and absent child secrets. Six evidence files and logs saved; trusted JSON/Parquet readback and hashes passed. No genuine inference occurred.
 - Prepared manual release/private-push and credential-free pull workflows, bounded offline image inventory, descriptor-body helper and read-only ZIP checker. Workflows are syntax-checked and undispatched; participant license remains undecided. Synthetic official Windows packing and tamper checks pass. Latest host suite: 79 passed, 2 skipped, 86 subtests; both skips are Windows link-creation restrictions.
+- User approved MIT and the prepared private GHCR release on October 9. Added the complete participant notice, Docker allowlist entry, image license label and `/opt/agent/LICENSE` copy. Public visibility and CodaBench upload remain separate approvals.
 
 ## Pending
 
@@ -32,7 +33,7 @@ Last updated: October 9, 2026 (IST). Target: tested Development artifact by Octo
 - Confirm organizer-host Landlock ABI >=3/support. The hosted runner passed the actual synthetic restrictions and numerical probes, which does not establish every host or adversarial case.
 - Complete compatibility/packaging validation of toolkit v2.6.0 and broader task-library coverage.
 - Run a genuine House task when authorized runtime access is available; keep public checker and official-score evidence separate from synthetic HTTP success.
-- Choose participant code license and registry/private-image route.
+- Complete the authorized MIT/private-GHCR release; review actual dependency notices before any public visibility decision.
 - Produce a real image digest and toolkit-generated ZIP; obtain approval before publishing or uploading.
 - Confirm Development upload status and evaluator feedback; prepare the one designated Final artifact later.
 
@@ -42,6 +43,6 @@ Last updated: October 9, 2026 (IST). Target: tested Development artifact by Octo
 
 **Current state:** Linux synthetic execution, actual HTTP/CLI integration and adapted organizer example checks pass. Genuine House reasoning remains unverified; Windows generated-code execution is refused. No full g0–g3 result, published participant image/digest, submission ZIP, upload or official score exists.
 
-**Next action:** obtain the user's license/publication decision for the prepared release flow, then add the chosen license to the image and run release checks before publishing.
+**Next action:** run the authorized private release after verifying included Actions allowance and retained $0 paid-overage controls; inspect real build/test/inventory/push evidence.
 
 **Deadline risk:** organizer-kernel portability and image/descriptor preparation still need resolution. Portal overview says gVisor, while the current official runtime guide selects runc; organizer Landlock support remains unverified. CodaBench approval/upload access is confirmed by the user. Genuine House behavior remains untested; offline access is not a documented packaging prerequisite. Task-library gaps and one upload per day reduce recovery time. Avoid late architectural changes.
