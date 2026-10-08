@@ -8,7 +8,7 @@ Target: a validated Development artifact by October 11–12. Registration/Develo
 - [ ] One designated CodaBench account chosen across all entered tracks; entry requested, terms accepted and approval confirmed.
 - [ ] Team Number available; Team Key entered only in a trusted hidden prompt or secure local file.
 - [ ] Authenticated Development competition link, remaining upload count and day boundary confirmed.
-- [ ] Authorized House access/runtime instructions verified.
+- [x] Official House runtime injection/offline limits reviewed: evaluator supplies endpoint/model/per-unit token/proxies; local House access is not a documented packaging prerequisite. Authenticated participant notices still need checking.
 
 ## Agent and validation
 
@@ -16,12 +16,12 @@ Target: a validated Development artifact by October 11–12. Registration/Develo
 - [ ] Genuinely use House to solve the current task; no prepared same-task answers, hidden assets, external models or runtime downloads.
 - [ ] Use injected endpoint/name/token/proxies; `/v1/chat/completions`, bearer auth, fixed sampling, no vendor-side tools.
 - [ ] At most 25 admitted requests and 4,000 output tokens/request; count retries and bound wall time.
-- [ ] Build Linux/amd64; required `qfbench2.interface_version="2.0"` label; no `VOLUME`, including base-image inheritance.
+- [x] Build Linux/amd64; required `qfbench2.interface_version="2.0"` label; no `VOLUME`, including base-image inheritance. Verified in hosted image inspection; release image still pending.
 - [ ] Dependencies and permitted artifacts baked in with recorded versions/licenses.
-- [x] Host-safe unit suite passes: 65 passed, 1 skipped, 86 subtests; Linux confinement still unverified.
+- [x] Unit suite passes: Windows 65 passed, 1 skipped, 86 subtests; Linux 66 passed, 86 subtests.
 - [x] Public deterministic example verified with adapted host path bindings: 14 passed, 1 skipped. This does not establish Docker/full-gate or House-use compliance.
 - [ ] Real House practice attempt completed and checked; mock results clearly labeled.
-- [ ] Restricted runtime verified: non-root UID 65534, read-only root, `/tmp` 64 MiB/noexec, bounded processes/files, both output mounts.
+- [x] Synthetic restricted runtime verified on hosted Linux: non-root UID 65534, read-only root, `/tmp` 64 MiB/noexec, bounded processes/files, both output mounts; confinement/numerical/log/timeout probes pass. Organizer-host support remains unverified.
 - [ ] Output contains task deliverables; no reward fabrication, work artifacts, links or special files; 64 MiB/file/tree, <=256 files, valid names/depth.
 - [ ] Public checker reward and pytest failures inspected; checker exit zero alone is insufficient.
 
@@ -48,4 +48,4 @@ Target: a validated Development artifact by October 11–12. Registration/Develo
 
 Official references: [submission guide](https://www.agenthon.net/guides/submission-format/), [Track CLI](https://github.com/Agenthon-2026/track1-coding-public/blob/main/SUBMISSION_CLI.md), [House model](https://github.com/Agenthon-2026/Agenthon2026-public/blob/main/docs/HOUSE-MODEL.md), [runtime](https://github.com/Agenthon-2026/Agenthon2026-public/blob/main/docs/DEVELOPMENT-RUNTIME.md), [team proof](https://github.com/Agenthon-2026/Agenthon2026-public/blob/main/starter-packs/track1/TEAM-CLAIM.md).
 
-Linux next step: `.github/workflows/contract.yml` is prepared but not run. Confirm repository visibility, Actions minutes/cost and user approval before creating/publishing a repository or triggering it. Its synthetic/mocked checks do not establish real House task performance.
+Linux validation: the user authorized the private repository/source push/checks. Authenticated included allowance and an existing $0 Actions budget with Stop usage Yes were verified before dispatch. Final run `37824815270` succeeded at `8c61f44`, including computation/protection probes, evidence ownership and the pinned base. Four small evidence files were downloaded and verified locally. See `EXPERIMENTS.md` for outcomes. Synthetic/mocked checks do not establish real House task performance. Image publication and competition upload still require approval.

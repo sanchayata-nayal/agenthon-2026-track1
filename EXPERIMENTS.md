@@ -15,9 +15,9 @@ New experiments use the detailed records below. The initial summary is historica
 | 2026-10-08 | Input and descriptor compatibility | All 86 public inputs ingested; official C5 coding Development fixture parsed with toolkit | Inspection/parser checks pass; no participant descriptor or submission created |
 | 2026-10-08 | Runtime dependency lock | `uv pip compile` for Python 3.13/Linux x86_64 with hashes | Resolution succeeds; Docker installation/import behavior remains unverified |
 | 2026-10-08 | Organizer deterministic interface example | `scripts/check_exemplar_local.py`; `runs/exemplar-interface/results.parquet`; unmodified organizer sources imported with host path bindings | 14 adapted public checks passed, 1 skipped (no bumped-spot rows); no House, Docker or full g0–g3 result |
-| Pending | Mock end-to-end interface | Mock OpenAI-compatible response, restricted Linux execution | Not run; interface evidence only |
+| 2026-10-08/09 | Mocked orchestration and Linux execution | EXP-003/004, synthetic task and injected MockHouse client | Passed; real HTTP client/exact CLI path still pending |
 | Pending | First real House public-task attempt | Request count, runtime, deliverables, public checker output | Not run; House access unavailable |
-| Pending | Docker platform contract | Prepared `.github/workflows/contract.yml` and `scripts/contract_probe.py`; synthetic sandbox and mocked solve loop | Not run; no repository published; Docker/Linux unavailable locally |
+| 2026-10-09 | Docker platform and synthetic runtime | EXP-004, run 37824815270 at 8c61f44; image inspection and synthetic sandbox/numerical probes | All workflow stages passed; artifacts saved locally; no House inference |
 | Pending | Development upload | Submission ID, admissibility, official score | Not uploaded |
 
 ## Task result record
@@ -31,7 +31,7 @@ Only compare configurations on the same task selection and checker version. Chan
 ## EXP-20261008-001 — Prepare a reproducible, bounded Linux contract run
 
 - **Objective:** prepare hosted Linux validation without incurring paid GitHub usage; preserve a versioned source snapshot and explain every execution.
-- **Source/config version:** initial participant source has no Git commit yet; exact commit will be recorded after initialization. Official Track 1: `3fa6e295601b18e0427502117a26ac4fcf32cdb2`; toolkit v2.6.0: `bd01548e34d21fd660d88fd06157078fb25ece4e`.
+- **Source/config version:** initial participant snapshot `5e6686174fc013216d80619c888b2539d74b9f81`. Official Track 1: `3fa6e295601b18e0427502117a26ac4fcf32cdb2`; toolkit v2.6.0: `bd01548e34d21fd660d88fd06157078fb25ece4e`.
 - **Mode/model:** setup and static review only; no inference, model parameters N/A. Planned CI uses mocked House responses and fixed synthetic probes, never a scored task answer.
 - **Inputs:** `.github/workflows/contract.yml`, Dockerfile, hashed Linux/Python 3.13 runtime dependencies, current tests and synthetic sandbox probes.
 - **Change from baseline:** preserve manual trigger and 25-minute standard Ubuntu job; add one concurrency group with replacement-run cancellation and one-day artifact retention. These settings reduce duplicate compute/storage but do not replace account billing controls.
@@ -39,7 +39,7 @@ Only compare configurations on the same task selection and checker version. Chan
 - **Actual result:** static review complete; GitHub helper PowerShell syntax parses successfully. The official GitHub CLI 2.102.0 archive matched its published SHA256 before execution, and the existing Git Credential Manager login authenticated as `sanchayata-nayal`. Authenticated billing shows 0/3,000 Actions minutes used and 0/2 GB storage used; an existing account Actions budget is $0 with Stop usage Yes. No billing settings changed. Local Git initialized on main; no remote repository created, workflow dispatched or hosted minutes consumed by this work yet.
 - **Errors/unexpected:** sandbox initially denied credential-account enumeration and Git index writes; approved escalations succeeded. Initial Git whitespace checking exposed CRLF text; `.gitattributes` now normalizes text to LF for Linux CI. Billing was verified after direct user sign-in.
 - **Interpretation:** the workflow is prepared, not verified. No Linux, House, practice score or submission claim follows from static review.
-- **Next action:** review the staged source snapshot, commit and perform the authorized private repository push and one bounded CI run. Record the exact SHA and hosted result as a separate experiment.
+- **Next action:** preparation completed; remote push and actual hosted results are recorded in EXP-002 through 004.
 
 ## EXP-20261008-002 — First Linux build and restricted runtime validation
 
@@ -70,12 +70,13 @@ Only compare configurations on the same task selection and checker version. Chan
 ## EXP-20261008-004 — Preserve readable CI evidence and the verified image base
 
 - **Objective:** complete the evidence upload without weakening child runtime restrictions and confirm the exact verified base remains usable by digest.
-- **Source/config version:** parent `b7d9b5db571708fa0841310ab3b57e38c1b2692b`; new workflow/Dockerfile revision SHA to be captured from the run. Same agent logic, numerical lock and container limits as EXP-003.
+- **Source/config version:** `8c61f44221f441d95ee9dd9ba93be096a2a97376`, parent `b7d9b5db571708fa0841310ab3b57e38c1b2692b`. Same agent logic, numerical lock and container limits as EXP-003. This session crossed midnight IST; dispatch was October 9, 2026, 00:00:29 IST (October 8, 18:30:29 UTC). IDs retain the session's starting date.
 - **Mode/model:** synthetic tests and mock client; no real model, parameters N/A.
 - **Inputs:** same probes, plus their output files for one-day artifact retention.
 - **Change from baseline:** after container exit, the CI host changes ownership only in its two fixed synthetic evidence directories to the runner UID. Runtime umask/confinement unchanged. Docker base now pins the exact digest resolved by both earlier builds, rather than allowing its version tag to move; no intended base-content change.
 - **Process/expected output:** run identical unit/build/runtime stages and archive the small JSON/Parquet/image-inspection artifacts successfully. Standard runner, 25-minute cap, included allowance and existing $0 stop-usage budget remain unchanged.
-- **Actual result:** pending.
-- **Errors/unexpected:** pending.
-- **Interpretation:** the preceding run already passed computation; this run tests evidence preservation and digest enforcement.
-- **Next action:** inspect the final status and download successful evidence before it expires.
+- **Actual result:** [run 37824815270](https://github.com/sanchayata-nayal/agenthon-2026-track1/actions/runs/37824815270) **success**, every stage passed. Linux unit suite: **66 passed, 86 subtests passed in 0.65 s**. Image build/digest enforcement/platform/label/no-volume checks, synthetic sandbox/mocked solve, numerical/Parquet/JIT, blocked operations, bounded logs and timeout cleanup passed again. Job elapsed **71 s** (18:30:34–18:31:45 UTC); dispatch-to-final-update 78 s. No House requests. Artifact ZIP **3,046 bytes**, reported SHA256 `db57c46197bedfc48848c614425ae1a01f4f5b8cb7130b927dd3693f50360595`, artifact ID 11570558499, one-day retention.
+- **Evidence preservation/local readback:** full workflow log and four extracted artifacts are saved in ignored `runs/ci-37824815270/`. A trusted host Python readback verified Linux/amd64, interface 2.0, user 65534:65534, no volumes, toy `{"total": 10}`, synthetic version record and Parquet rows `[1, 2]`; exit 0. `evidence-manifest.json` records each extracted file's size/SHA256. These files contain synthetic data and image metadata, no real credentials. Reproduce the readback with JSON parsing and `pandas.read_parquet` against these paths; no generated code executes on the host.
+- **Errors/unexpected:** none in the final workflow. Local portable Python printed its previously observed real-location warning, but the artifact readback completed with exit 0 and every assertion passed.
+- **Interpretation:** hosted build and the tested sandbox/numerical/mocked-loop behaviors now have successful archived evidence. The after-exit ownership handoff fixes archiving without changing child restrictions. RepoDigests is empty: the local image ID/base digest must not be presented as a published participant image digest. Real HTTP/CLI integration, genuine House reasoning, public-task agent correctness, organizer-host portability and official acceptance remain unverified.
+- **Next action:** test the exact solve CLI plus actual HTTP client against a clearly labelled compatible local mock, then follow official public checking and submission preparation. Complete the designated CodaBench account/entry in parallel; obtain approval before participant-image publication or upload.
