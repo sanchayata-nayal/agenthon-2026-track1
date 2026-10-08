@@ -1,6 +1,6 @@
 # Build with: docker build --platform linux/amd64 -t agenthon-track1:dev .
-# Resolve/pin the base digest after the first verified Linux build.
-FROM python:3.13.7-slim-bookworm
+# Exact base resolved by the verified Linux/amd64 builds on 2026-10-08.
+FROM python:3.13.7-slim-bookworm@sha256:adafcc17694d715c905b4c7bebd96907a1fd5cf183395f0ebc4d3428bd22d92d
 
 LABEL qfbench2.interface_version="2.0"
 

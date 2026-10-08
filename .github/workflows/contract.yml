@@ -60,6 +60,16 @@ jobs:
             -v "$PWD/runs/numerical:/app/output" -v "$PWD/runs/numerical:/output" \
             --entrypoint python agenthon-track1:check \
             -m agenthon_agent.execution --self-test
+      - name: Prepare synthetic evidence ownership
+        if: always()
+        run: |
+          # Containers have exited. Only these fixed synthetic probe directories
+          # are handed back to the runner; child permissions stay unchanged.
+          for directory in runs/contract runs/numerical; do
+            if [ -d "$directory" ]; then
+              sudo chown -R "$(id -u):$(id -g)" "$directory"
+            fi
+          done
       - name: Save local evidence
         if: always()
         uses: actions/upload-artifact@v4

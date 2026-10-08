@@ -57,12 +57,25 @@ Only compare configurations on the same task selection and checker version. Chan
 ## EXP-20261008-003 — Repair CPython script startup under seccomp
 
 - **Objective:** verify that CPython opens and executes the script using its safe fcntl fallback while keeping ioctl operations denied.
-- **Source/config version:** parent `5e6686174fc013216d80619c888b2539d74b9f81` plus the single narrow rule in `execution.py`; exact new SHA will be recorded from the dispatched workflow. Workflow, libraries and sandbox limits unchanged.
+- **Source/config version:** `b7d9b5db571708fa0841310ab3b57e38c1b2692b`; parent `5e6686174fc013216d80619c888b2539d74b9f81` plus the single narrow rule in `execution.py`. Workflow, libraries and sandbox limits unchanged.
 - **Mode/model:** synthetic code and mock House only; no inference or real credentials, model parameters N/A.
 - **Inputs:** identical unit suite, image and restricted synthetic/numerical probes from EXP-002.
 - **Change from baseline:** `ioctl` request FIOCLEX (0x5451) returns EACCES instead of default EPERM; it is still denied. The existing allowed fcntl close-on-exec path is unchanged. Sources: [CPython fileutils](https://raw.githubusercontent.com/python/cpython/v3.13.7/Python/fileutils.c), [Linux ioctl constants](https://raw.githubusercontent.com/torvalds/linux/v6.8/include/uapi/asm-generic/ioctls.h).
 - **Process/expected output:** review and push the narrow change, manually rerun contract workflow within included allowance and existing $0 stop-usage budget. Expect the original script-open error to disappear and probes to proceed; remaining errors will identify subsequent compatibility issues.
+- **Actual result:** [run 37824406335](https://github.com/sanchayata-nayal/agenthon-2026-track1/actions/runs/37824406335) passed all computation/protection stages: 66 unit tests + 86 subtests in 0.47 s; image build/contract; synthetic sandbox and mocked solve (toy total 10); all 11 numerical imports, NumPy/SciPy, pandas/Parquet round trip, Numba JIT, Polars; blocked input mutation, parent/private/proc/global-tmp access, socket/process creation, chmod/parent-limit/signaling; bounded logs and timeout cleanup. Numerical child exit 0, empty stderr. Logs: `runs/ci-37824406335/workflow.log` (ignored). Overall workflow conclusion failure because evidence archiving failed afterward.
+- **Errors/unexpected:** upload-artifact could not read `runs/contract/results.json`: EACCES. Child files are private (umask 077) and owned by container UID 65534, while the uploader uses the host runner UID. Numerical outputs have the same ownership boundary.
+- **Interpretation:** the narrow error-response repair resolved script startup and actual Linux probes passed on this runner. Archiving failed independently of computation. This still establishes neither genuine House reasoning nor a benchmark score, and does not prove organizer kernel support.
+- **Next action:** after the containers exit, transfer ownership of the fixed synthetic evidence directories to the runner and repeat the workflow. Preserve the verified base digest for reproducibility.
+
+## EXP-20261008-004 — Preserve readable CI evidence and the verified image base
+
+- **Objective:** complete the evidence upload without weakening child runtime restrictions and confirm the exact verified base remains usable by digest.
+- **Source/config version:** parent `b7d9b5db571708fa0841310ab3b57e38c1b2692b`; new workflow/Dockerfile revision SHA to be captured from the run. Same agent logic, numerical lock and container limits as EXP-003.
+- **Mode/model:** synthetic tests and mock client; no real model, parameters N/A.
+- **Inputs:** same probes, plus their output files for one-day artifact retention.
+- **Change from baseline:** after container exit, the CI host changes ownership only in its two fixed synthetic evidence directories to the runner UID. Runtime umask/confinement unchanged. Docker base now pins the exact digest resolved by both earlier builds, rather than allowing its version tag to move; no intended base-content change.
+- **Process/expected output:** run identical unit/build/runtime stages and archive the small JSON/Parquet/image-inspection artifacts successfully. Standard runner, 25-minute cap, included allowance and existing $0 stop-usage budget remain unchanged.
 - **Actual result:** pending.
 - **Errors/unexpected:** pending.
-- **Interpretation:** diagnosis is supported by the exact logged error and CPython source; the repair needs Linux execution evidence.
-- **Next action:** dispatch the repair revision and inspect actual logs.
+- **Interpretation:** the preceding run already passed computation; this run tests evidence preservation and digest enforcement.
+- **Next action:** inspect the final status and download successful evidence before it expires.
