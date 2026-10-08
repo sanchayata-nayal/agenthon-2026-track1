@@ -5,7 +5,8 @@ Target: a validated Development artifact by October 11–12. Registration/Develo
 ## Accounts and access
 
 - [x] User reports website registration/team/captain/Track 1 prerequisites complete; authenticated pages have not been independently inspected.
-- [ ] One designated CodaBench account chosen across all entered tracks; entry requested, terms accepted and approval confirmed.
+- [x] Designated CodaBench account ready; Track 1 entry requested (user report, October 9).
+- [x] Track 1 approval and visible Development upload area confirmed by user on October 9. Competition terms/portal details have not been independently inspected.
 - [ ] Team Number available; Team Key entered only in a trusted hidden prompt or secure local file.
 - [ ] Authenticated Development competition link, remaining upload count and day boundary confirmed.
 - [x] Official House runtime injection/offline limits reviewed: evaluator supplies endpoint/model/per-unit token/proxies; local House access is not a documented packaging prerequisite. Authenticated participant notices still need checking.

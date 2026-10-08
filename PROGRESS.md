@@ -16,6 +16,7 @@ Last updated: October 9, 2026 (IST). Target: tested Development artifact by Octo
 - Windows host-safe suite: 65 passed, 1 skipped, 86 subtests; CLI help works. Linux suite: 66 passed, 86 subtests; the symlink test runs on Linux.
 - Ran the organizer deterministic exemplar through `scripts/check_exemplar_local.py`: `runs/exemplar-interface/results.parquet` produced; 14 adapted public checks passed, one skipped because bumped-spot rows are absent. This is neither a House-agent pass nor Docker/full-gate verification.
 - User reports website/team/track prerequisites complete; competition pages have not been independently inspected.
+- User confirms designated CodaBench account ready, Track 1 entry approved and Development upload area visible (October 9). The earlier pending-approval blocker is resolved by that report; authenticated portal details and limits still need inspection before upload.
 - Persisted the teaching/execution-reporting protocol in `AGENTS.md` and component explanations in `LEARNING_NOTES.md`.
 - Verified existing GitHub authentication for `sanchayata-nayal`. Authenticated billing shows 0/3,000 Actions minutes used, 0/2 GB storage used, and an existing account Actions budget of $0 with Stop usage Yes. No billing settings changed. The user authorized a private repository, source push and bounded checks within the included allowance.
 - Created and verified the private `sanchayata-nayal/agenthon-2026-track1` repository; pushed audited baseline `5e6686174fc013216d80619c888b2539d74b9f81` and subsequent recorded repairs.
@@ -23,7 +24,7 @@ Last updated: October 9, 2026 (IST). Target: tested Development artifact by Octo
 
 ## Pending
 
-- Choose/configure the designated CodaBench account, then confirm competition entry/terms/approval and authenticated portal details. Other account prerequisites are self-reported, not independently verified.
+- Inspect authenticated Development portal details/remaining limits before submission. User reports approval and visible upload area; no upload has been made by this project.
 - Exercise the real HTTP client against a labelled local compatible mock. Official offline runs offer no House service; evaluator injection is documented, and local House access is not a packaging prerequisite. Genuine model behavior remains untested; confirm authenticated participant notices. Credentials must stay outside chat and source control.
 - Keep exact tested revision/evidence linked in experiment records; included allowance, paid-overage blocking and private visibility were verified before dispatch. No more reruns are needed for documentation-only updates.
 - Confirm organizer-host Landlock ABI >=3/support. The hosted runner passed the actual synthetic restrictions and numerical probes, which does not establish every host or adversarial case.
@@ -41,4 +42,4 @@ Last updated: October 9, 2026 (IST). Target: tested Development artifact by Octo
 
 **Next action:** test the exact CLI and real House HTTP client with a clearly labelled local compatible mock; complete designated CodaBench setup alongside it.
 
-**Deadline risk:** missing designated CodaBench setup, organizer-kernel portability, actual HTTP integration and image/descriptor preparation still need resolution. Genuine House behavior remains untested; offline access is not documented as a packaging prerequisite. Task-library gaps and the one-upload-per-day limit reduce recovery time. Avoid late architectural changes.
+**Deadline risk:** organizer-kernel portability, actual HTTP integration and image/descriptor preparation still need resolution. CodaBench approval/upload access is now confirmed by the user. Genuine House behavior remains untested; offline access is not documented as a packaging prerequisite. Task-library gaps and the one-upload-per-day limit reduce recovery time. Avoid late architectural changes.

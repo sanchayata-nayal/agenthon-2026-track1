@@ -35,6 +35,8 @@ jobs:
           assert image['Os'] == 'linux' and image['Architecture'] == 'amd64'
           assert image['Config']['Labels']['qfbench2.interface_version'] == '2.0'
           assert not image['Config'].get('Volumes')
+          assert image['Config']['User'] == '65534:65534'
+          assert image['Config']['Entrypoint'] == ['python', '-m', 'agenthon_agent.cli']
           PY
       - name: Probe hardened runtime and mocked House loop
         run: |
@@ -60,12 +62,28 @@ jobs:
             -v "$PWD/runs/numerical:/app/output" -v "$PWD/runs/numerical:/output" \
             --entrypoint python agenthon-track1:check \
             -m agenthon_agent.execution --self-test
+      - name: Probe exact solve CLI and real HTTP client with loopback mock
+        run: |
+          mkdir -p runs/http-task runs/http-output runs/http-evidence
+          printf '%s\n' 'Sum numbers in data.json; output results.json with key total.' > runs/http-task/instruction.md
+          printf '%s\n' '[2, 3, 5]' > runs/http-task/data.json
+          chmod 777 runs/http-output runs/http-evidence
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/runs/http-task:/input:ro" \
+            -v "$PWD/runs/http-output:/app/output" -v "$PWD/runs/http-output:/output" \
+            -v "$PWD/runs/http-evidence:/evidence" \
+            -v "$PWD/scripts:/checks:ro" --entrypoint python \
+            agenthon-track1:check /checks/http_cli_probe.py
       - name: Prepare synthetic evidence ownership
         if: always()
         run: |
           # Containers have exited. Only these fixed synthetic probe directories
           # are handed back to the runner; child permissions stay unchanged.
-          for directory in runs/contract runs/numerical; do
+          for directory in runs/contract runs/numerical runs/http-output runs/http-evidence; do
             if [ -d "$directory" ]; then
               sudo chown -R "$(id -u):$(id -g)" "$directory"
             fi
@@ -81,3 +99,5 @@ jobs:
             image-inspect.json
             runs/contract/
             runs/numerical/
+            runs/http-output/
+            runs/http-evidence/
