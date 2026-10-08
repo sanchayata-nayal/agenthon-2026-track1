@@ -1,0 +1,131 @@
+name: Verify published image without registry credentials
+
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: 'Approved GHCR manifest digest (sha256: plus 64 lowercase hex)'
+        required: true
+        type: string
+      source_commit:
+        description: 'Full source commit recorded by the release build'
+        required: true
+        type: string
+      license:
+        description: 'Approved participant code license'
+        required: true
+        type: choice
+        options: [MIT, Apache-2.0, BSD-3-Clause]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: anonymous-pull
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RELEASE_DIGEST: ${{ inputs.digest }}
+      SOURCE_COMMIT: ${{ inputs.source_commit }}
+      RELEASE_LICENSE: ${{ inputs.license }}
+    steps:
+      - name: Validate inputs and use an empty Docker credential directory
+        run: |
+          python - <<'PY'
+          import os, re
+          assert re.fullmatch(r'sha256:[0-9a-f]{64}', os.environ['RELEASE_DIGEST'])
+          assert re.fullmatch(r'[0-9a-f]{40}', os.environ['SOURCE_COMMIT'])
+          assert os.environ['RELEASE_LICENSE'] in {'MIT', 'Apache-2.0', 'BSD-3-Clause'}
+          PY
+          echo "DOCKER_CONFIG=$(mktemp -d "$RUNNER_TEMP/anonymous-docker.XXXXXX")" >> "$GITHUB_ENV"
+          echo "IMAGE=ghcr.io/sanchayata-nayal/agenthon-2026-track1@$RELEASE_DIGEST" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_commit }}
+      - name: Pull exact digest without docker login
+        run: docker pull --platform linux/amd64 "$IMAGE"
+      - name: Inspect pulled image and provenance labels
+        run: |
+          docker image inspect "$IMAGE" > image-inspect.json
+          python - <<'PY'
+          import json, os
+          image = json.load(open('image-inspect.json'))[0]
+          labels = image['Config']['Labels']
+          assert image['Os'] == 'linux' and image['Architecture'] == 'amd64'
+          assert labels['qfbench2.interface_version'] == '2.0'
+          assert labels['org.opencontainers.image.revision'] == os.environ['SOURCE_COMMIT']
+          assert labels['org.opencontainers.image.licenses'] == os.environ['RELEASE_LICENSE']
+          assert labels['org.opencontainers.image.source'] == 'https://github.com/sanchayata-nayal/agenthon-2026-track1'
+          assert not image['Config'].get('Volumes')
+          assert image['Config']['User'] == '65534:65534'
+          assert image['Config']['Entrypoint'] == ['python', '-m', 'agenthon_agent.cli']
+          assert os.environ['IMAGE'] in image['RepoDigests']
+          json.dump({'image':os.environ['IMAGE'], 'source_commit':os.environ['SOURCE_COMMIT'],
+                     'license':os.environ['RELEASE_LICENSE'], 'anonymous_pull':'passed',
+                     'house_model':'not tested'}, open('anonymous-pull.json','w'), indent=2)
+          PY
+      - name: Probe hardened runtime and mocked House loop
+        run: |
+          mkdir -p runs/contract
+          chmod 777 runs/contract
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/runs/contract:/app/output" -v "$PWD/runs/contract:/output" \
+            -v "$PWD/scripts:/checks:ro" --entrypoint python \
+            "$IMAGE" /checks/contract_probe.py
+      - name: Probe numerical libraries under confinement
+        run: |
+          mkdir -p runs/numerical
+          chmod 777 runs/numerical
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/runs/numerical:/app/output" -v "$PWD/runs/numerical:/output" \
+            --entrypoint python "$IMAGE" -m agenthon_agent.execution --self-test
+      - name: Probe exact solve CLI with local HTTP mock
+        run: |
+          mkdir -p runs/http-task runs/http-output runs/http-evidence
+          printf '%s\n' 'Sum numbers in data.json; output results.json with key total.' > runs/http-task/instruction.md
+          printf '%s\n' '[2, 3, 5]' > runs/http-task/data.json
+          chmod 777 runs/http-output runs/http-evidence
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/runs/http-task:/input:ro" \
+            -v "$PWD/runs/http-output:/app/output" -v "$PWD/runs/http-output:/output" \
+            -v "$PWD/runs/http-evidence:/evidence" \
+            -v "$PWD/scripts:/checks:ro" --entrypoint python \
+            "$IMAGE" /checks/http_cli_probe.py
+      - name: Hand back synthetic evidence after containers exit
+        if: always()
+        run: |
+          for directory in runs/contract runs/numerical runs/http-output runs/http-evidence; do
+            if [ -d "$directory" ]; then
+              sudo chown -R "$(id -u):$(id -g)" "$directory"
+            fi
+          done
+      - name: Save small pull and probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anonymous-pull-evidence
+          retention-days: 1
+          if-no-files-found: warn
+          path: |
+            anonymous-pull.json
+            image-inspect.json
+            runs/contract/
+            runs/numerical/
+            runs/http-output/
+            runs/http-evidence/

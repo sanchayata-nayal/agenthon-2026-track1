@@ -1,0 +1,291 @@
+name: Build, verify and push private release candidate
+
+# Do not dispatch until the user approves image publication and a license choice.
+# This workflow never changes package visibility or uploads to CodaBench.
+on:
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: Full approved 40-character commit SHA; must match this workflow ref
+        required: true
+        type: string
+      spdx_license:
+        description: Explicit participant license choice (MIT, Apache-2.0 or BSD-3-Clause)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Finish a push already in progress; release runs must not overlap.
+concurrency:
+  group: private-image-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+      image_reference: ${{ steps.push.outputs.image_reference }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Validate explicit source and license choices
+        id: preflight
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          SPDX_LICENSE: ${{ inputs.spdx_license }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, re, subprocess
+          from pathlib import Path
+          expected, selected = os.environ["EXPECTED_COMMIT"], os.environ["SPDX_LICENSE"]
+          sha = os.environ["GITHUB_SHA"]
+          if not re.fullmatch(r"[0-9a-f]{40}", expected) or expected != sha:
+              raise SystemExit("expected_commit must be the exact full SHA of this workflow ref.")
+          if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != sha:
+              raise SystemExit("Checkout does not match the approved commit.")
+          if selected not in {"MIT", "Apache-2.0", "BSD-3-Clause"}:
+              raise SystemExit("Supply an explicit supported SPDX license choice.")
+          license_path = Path("LICENSE")
+          if license_path.is_symlink() or not license_path.is_file() or not 0 < license_path.stat().st_size <= 128 * 1024:
+              raise SystemExit("A nonempty regular root LICENSE is required; select the license before dispatch.")
+          dockerfile = Path("Dockerfile").read_text()
+          bases = [line.strip() for line in dockerfile.splitlines() if line.startswith("FROM ")]
+          if len(bases) != 1 or not re.fullmatch(r"FROM python:3\.13\.7-slim-bookworm@sha256:[0-9a-f]{64}", bases[0]):
+              raise SystemExit("Release requires the existing digest-pinned Python base.")
+          repository = os.environ["GITHUB_REPOSITORY"].lower()
+          if not re.fullmatch(r"[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9._-]*", repository):
+              raise SystemExit("Unexpected repository name; no registry destination was selected.")
+          image_repository = "ghcr.io/" + repository
+          image_tag = image_repository + ":sha-" + sha
+          evidence = Path("runs/release")
+          evidence.mkdir(parents=True, exist_ok=True)
+          hashes = {name: hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in
+                    ("Dockerfile", "requirements-runtime.lock", "LICENSE", "scripts/image_inventory.py")}
+          (evidence / "preflight.json").write_text(json.dumps({
+              "source_commit": sha, "participant_license": selected, "source_repository": repository,
+              "image_repository": image_repository, "image_tag": image_tag, "file_sha256": hashes,
+              "house_model": "not tested", "anonymous_pull": "pending public visibility approval"
+          }, indent=2) + "\n")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
+              stream.write(f"image_repository={image_repository}\nimage_tag={image_tag}\n")
+          PY
+      - name: Install host-safe test tooling
+        run: python -m pip install -e . -r requirements-dev.txt
+      - name: Unit tests (model and execution mocked)
+        run: python -m pytest tests -q
+      - name: Build the release image exactly once
+        env:
+          SPDX_LICENSE: ${{ inputs.spdx_license }}
+        run: |
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.licenses=$SPDX_LICENSE" \
+            -t agenthon-track1:release .
+      - name: Inspect the exact release image contract
+        env:
+          SPDX_LICENSE: ${{ inputs.spdx_license }}
+        run: |
+          docker image inspect agenthon-track1:release > runs/release/image-inspect.json
+          python - <<'PY'
+          import json, os
+          image = json.load(open("runs/release/image-inspect.json"))[0]
+          assert image["Os"] == "linux" and image["Architecture"] == "amd64"
+          labels = image["Config"]["Labels"]
+          assert labels["qfbench2.interface_version"] == "2.0"
+          assert labels["org.opencontainers.image.revision"] == os.environ["GITHUB_SHA"]
+          assert labels["org.opencontainers.image.source"] == "https://github.com/" + os.environ["GITHUB_REPOSITORY"]
+          assert labels["org.opencontainers.image.licenses"] == os.environ["SPDX_LICENSE"]
+          assert not image["Config"].get("Volumes")
+          assert image["Config"]["User"] == "65534:65534"
+          assert image["Config"]["Entrypoint"] == ["python", "-m", "agenthon_agent.cli"]
+          PY
+      - name: Probe hardened runtime and mocked House loop
+        run: |
+          mkdir -p runs/contract
+          chmod 777 runs/contract
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/runs/contract:/app/output" -v "$PWD/runs/contract:/output" \
+            -v "$PWD/scripts:/checks:ro" --entrypoint python \
+            agenthon-track1:release /checks/contract_probe.py
+      - name: Probe numerical libraries under confinement
+        run: |
+          mkdir -p runs/numerical
+          chmod 777 runs/numerical
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/runs/numerical:/app/output" -v "$PWD/runs/numerical:/output" \
+            --entrypoint python agenthon-track1:release \
+            -m agenthon_agent.execution --self-test
+      - name: Probe exact solve CLI and real HTTP client with loopback mock
+        run: |
+          mkdir -p runs/http-task runs/http-output runs/http-evidence
+          printf '%s\n' 'Sum numbers in data.json; output results.json with key total.' > runs/http-task/instruction.md
+          printf '%s\n' '[2, 3, 5]' > runs/http-task/data.json
+          chmod 777 runs/http-output runs/http-evidence
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/runs/http-task:/input:ro" \
+            -v "$PWD/runs/http-output:/app/output" -v "$PWD/runs/http-output:/output" \
+            -v "$PWD/runs/http-evidence:/evidence" \
+            -v "$PWD/scripts:/checks:ro" --entrypoint python \
+            agenthon-track1:release /checks/http_cli_probe.py
+      - name: Collect existing dependency versions and license metadata offline
+        run: |
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/scripts:/checks:ro" --entrypoint python \
+            agenthon-track1:release /checks/image_inventory.py > runs/release/dependency-inventory.json
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          before = json.load(open("runs/release/preflight.json"))
+          inventory = json.load(open("runs/release/dependency-inventory.json"))
+          assert inventory["participant_license"]["sha256"] == before["file_sha256"]["LICENSE"], "Image LICENSE differs from approved source."
+          expected = {name:hashlib.sha256(Path(name).read_bytes()).hexdigest()
+                      for name in ("LICENSE", "requirements-runtime.lock")}
+          expected.update({path.as_posix():hashlib.sha256(path.read_bytes()).hexdigest()
+                           for path in Path("src/agenthon_agent").rglob("*.py")})
+          actual = {record["path"]:record["sha256"] for record in inventory["participant_files"]}
+          assert actual == expected, "Participant files differ from the approved source/lock/license."
+          PY
+      - name: Push only the verified image to a private GHCR package
+        id: push
+        env:
+          GH_RELEASE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_REPOSITORY: ${{ steps.preflight.outputs.image_repository }}
+          IMAGE_TAG: ${{ steps.preflight.outputs.image_tag }}
+        run: |
+          # The workflow token exists only in this step's environment. It is never
+          # passed as a build argument, put in the image, or written into evidence.
+          export DOCKER_CONFIG
+          DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf -- "$DOCKER_CONFIG"' EXIT
+          cat > runs/release/check_private_package.py <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import quote
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = build_opener(NoRedirect())
+          def read_api(route):
+              request = Request("https://api.github.com" + route, headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": "Bearer " + os.environ["GH_RELEASE_TOKEN"],
+                  "X-GitHub-Api-Version": "2022-11-28"})
+              with opener.open(request, timeout=20) as response:
+                  body = response.read(1024 * 1024 + 1)
+              if len(body) > 1024 * 1024:
+                  raise ValueError("GitHub metadata response exceeded the bound.")
+              return json.loads(body)
+          stage = sys.argv[1]
+          try:
+              repository = os.environ["GITHUB_REPOSITORY"]
+              info = read_api("/repos/" + repository)
+              if info.get("private") is not True:
+                  raise ValueError("Release expects the approved source repository to remain private.")
+              owner, package = repository.split("/", 1)
+              owner_type = info["owner"]["type"]
+              if owner_type not in {"User", "Organization"}:
+                  raise ValueError("Unsupported repository owner type.")
+              prefix = "/users/" if owner_type == "User" else "/orgs/"
+              route = prefix + quote(owner, safe="") + "/packages/container/" + quote(package.lower(), safe="")
+              try:
+                  metadata = read_api(route)
+                  visibility = metadata.get("visibility")
+                  if visibility != "private":
+                      raise ValueError("Existing package is not private; release was refused.")
+              except HTTPError as error:
+                  status = error.code
+                  error.close()
+                  if stage == "before" and status == 404:
+                      visibility = "not found; first publication defaults private"
+                  else:
+                      raise ValueError(f"Cannot verify private package (HTTP {status}).") from None
+              Path(f"runs/release/package-visibility-{stage}.json").write_text(json.dumps({
+                  "stage": stage, "package": os.environ["IMAGE_REPOSITORY"], "visibility": visibility,
+                  "visibility_changed_by_workflow": False}, indent=2) + "\n")
+          except (HTTPError, URLError, OSError, ValueError, KeyError, TypeError):
+              raise SystemExit("Package visibility could not be verified safely; inspect package settings. No visibility change was attempted.") from None
+          PY
+          python runs/release/check_private_package.py before
+          printf '%s' "$GH_RELEASE_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag agenthon-track1:release "$IMAGE_TAG"
+          docker push "$IMAGE_TAG"
+          docker image inspect "$IMAGE_TAG" > runs/release/registry-image-inspect.json
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          image = json.load(open("runs/release/registry-image-inspect.json"))[0]
+          tested = json.load(open("runs/release/image-inspect.json"))[0]
+          assert image["Id"] == tested["Id"], "Pushed image differs from the tested local image."
+          prefix = os.environ["IMAGE_REPOSITORY"] + "@"
+          digests = [value[len(prefix):] for value in image["RepoDigests"] if value.startswith(prefix)]
+          assert len(digests) == 1 and re.fullmatch(r"sha256:[0-9a-f]{64}", digests[0]), "A real registry RepoDigest is required."
+          digest = digests[0]
+          reference = prefix + digest
+          Path("runs/release/release-reference.json").write_text(json.dumps({
+              "source_commit": os.environ["GITHUB_SHA"], "image_reference": reference,
+              "registry_digest": digest, "local_image_id": image["Id"],
+              "synthetic_probes": "passed before push", "house_model": "not tested",
+              "anonymous_pull": "pending approved public visibility and credential-free pull",
+              "competition_upload": "not performed"}, indent=2) + "\n")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
+              stream.write(f"digest={digest}\nimage_reference={reference}\n")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as stream:
+              stream.write(f"Verified image pushed: {reference}\n\n")
+              stream.write("Package visibility is not changed. Anonymous pull verification remains pending after explicit public visibility approval. House performance and competition acceptance are unverified.\n")
+          PY
+          python runs/release/check_private_package.py after
+      - name: Prepare synthetic evidence ownership
+        if: always()
+        run: |
+          for directory in runs/contract runs/numerical runs/http-output runs/http-evidence; do
+            if [ -d "$directory" ]; then
+              sudo chown -R "$(id -u):$(id -g)" "$directory"
+            fi
+          done
+      - name: Save small release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: private-release-evidence
+          retention-days: 1
+          if-no-files-found: warn
+          path: |
+            runs/release/*.json
+            runs/contract/
+            runs/numerical/
+            runs/http-output/
+            runs/http-evidence/
