@@ -1,0 +1,73 @@
+name: Linux contract checks (no publish)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A replacement manual run cancels an older run instead of spending twice.
+concurrency:
+  group: contract-checks
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install test tooling
+        run: python -m pip install -e . -r requirements-dev.txt
+      - name: Unit tests (model and execution mocked)
+        run: python -m pytest tests -q
+      - name: Build participant image
+        run: docker build --platform linux/amd64 -t agenthon-track1:check .
+      - name: Inspect image contract
+        run: |
+          docker image inspect agenthon-track1:check > image-inspect.json
+          python - <<'PY'
+          import json
+          image = json.load(open('image-inspect.json'))[0]
+          assert image['Os'] == 'linux' and image['Architecture'] == 'amd64'
+          assert image['Config']['Labels']['qfbench2.interface_version'] == '2.0'
+          assert not image['Config'].get('Volumes')
+          PY
+      - name: Probe hardened runtime and mocked House loop
+        run: |
+          mkdir -p runs/contract
+          chmod 777 runs/contract
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/runs/contract:/app/output" -v "$PWD/runs/contract:/output" \
+            -v "$PWD/scripts:/checks:ro" --entrypoint python \
+            agenthon-track1:check /checks/contract_probe.py
+      - name: Probe numerical libraries under confinement
+        run: |
+          mkdir -p runs/numerical
+          chmod 777 runs/numerical
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/runs/numerical:/app/output" -v "$PWD/runs/numerical:/output" \
+            --entrypoint python agenthon-track1:check \
+            -m agenthon_agent.execution --self-test
+      - name: Save local evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-check-evidence
+          retention-days: 1
+          if-no-files-found: warn
+          path: |
+            image-inspect.json
+            runs/contract/
+            runs/numerical/

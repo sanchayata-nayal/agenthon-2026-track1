@@ -1,0 +1,4 @@
+# Direct pins used for host-safe tests and official practice validation.
+pytest==9.1.1
+qfbench2-common @ git+https://github.com/Agenthon-2026/Agenthon2026-public.git@v2.6.0#subdirectory=common
+# Track kit is installed separately from the recorded commit in PROGRESS.md.

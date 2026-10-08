@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agenthon-track1-agent"
+version = "0.1.0"
+description = "A bounded House-model coding agent for Agenthon Track 1"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+agenthon-agent = "agenthon_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

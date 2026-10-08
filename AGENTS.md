@@ -1,0 +1,13 @@
+# Collaboration instructions
+
+Build a compliant Agenthon Track 1 submission and teach the user to rebuild, debug and explain it.
+
+- Before every meaningful change or execution, explain what/why/how, inputs and expected results in concise commentary. Explain actual results, interpretation and next action afterward.
+- Do not hide decisions or runs behind automation. Explain changed files, key logic and trade-offs. Link deeper topics in LEARNING_NOTES.md when the deadline requires focused explanations.
+- Record every meaningful experiment in EXPERIMENTS.md with an ID, objective, source/config version, mode/model parameters, inputs, baseline change, command/process, actual metrics, errors/skips, conclusions and next action. Unknown historical details stay explicitly unknown.
+- Keep model calls and generated code mocked on the Windows host. Real generated execution requires the verified hardened Linux container.
+- Use only public permitted competition material. Never ship task answers, task data, secrets or fabricated submission metadata. Preserve official repositories under ignored official/ unchanged.
+- Use the organizer's House model in scored runs; no runtime vendor-model fallback or package downloads.
+- User authorized a private agenthon-2026-track1 GitHub repository, source push and prepared Actions checks, conditional on confirming included allowance and zero paid usage. Do not enable paid services, larger runners or overage spending. Verify account billing controls before dispatch.
+- Approval is still required before publishing an image or uploading a competition submission. Existing authorizations persist; do not ask again for the same authorized action.
+- At session end report Completed, Current state, Next action and Deadline risk.

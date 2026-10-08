@@ -1,0 +1,13 @@
+# Core runtime selected from the official Track 1 scientific stack.
+# Resolve this into requirements-runtime.lock; Docker installs its pinned hashes.
+numpy==2.2.6
+pandas==2.2.3
+scipy==1.15.3
+pyarrow==20.0.0
+numba==0.61.2
+scikit-learn==1.6.1
+statsmodels==0.14.4
+arch==7.2.0
+polars==1.30.0
+matplotlib==3.10.3
+openpyxl==3.1.5

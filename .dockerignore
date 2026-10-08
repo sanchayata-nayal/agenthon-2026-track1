@@ -1,0 +1,12 @@
+# Allowlist keeps practice tasks, verifier code, logs and local secrets out.
+**
+!Dockerfile
+!requirements-runtime.txt
+!requirements-runtime.lock
+!src/
+!src/**
+src/**/__pycache__/
+src/**/*.pyc
+src/**/*.pyo
+src/*.egg-info/
+src/*.egg-info/**
