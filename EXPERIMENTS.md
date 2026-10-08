@@ -40,3 +40,29 @@ Only compare configurations on the same task selection and checker version. Chan
 - **Errors/unexpected:** sandbox initially denied credential-account enumeration and Git index writes; approved escalations succeeded. Initial Git whitespace checking exposed CRLF text; `.gitattributes` now normalizes text to LF for Linux CI. Billing was verified after direct user sign-in.
 - **Interpretation:** the workflow is prepared, not verified. No Linux, House, practice score or submission claim follows from static review.
 - **Next action:** review the staged source snapshot, commit and perform the authorized private repository push and one bounded CI run. Record the exact SHA and hosted result as a separate experiment.
+
+## EXP-20261008-002 — First Linux build and restricted runtime validation
+
+- **Objective:** establish whether the participant image builds and its generate/execute/validate loop and numerical dependencies work under actual Linux confinement.
+- **Source/config version:** `5e6686174fc013216d80619c888b2539d74b9f81`; manual `.github/workflows/contract.yml`, standard `ubuntu-24.04`, Python 3.13, 25-minute job limit, concurrency cancellation, one-day artifact retention. Runtime dependencies: `requirements-runtime.lock`. Official pins are unchanged from EXP-001.
+- **Mode/model:** no real model or API credentials. The synthetic House client returns fixed toy-task code; sampling parameters N/A. Generated-code infrastructure is exercised inside the restricted container only.
+- **Inputs:** current unit tests, Dockerfile, hash-locked runtime libraries, `scripts/contract_probe.py` and `agenthon_agent.execution --self-test`. Synthetic data/probes; no public benchmark answers shipped in the image.
+- **Change from baseline:** first actual Linux execution of the existing implementation; no architecture or prompt change.
+- **Process/expected output:** run unit tests, build Linux/amd64, inspect platform/label/no volumes, probe sandbox/mocked agent loop, then numerical imports/Parquet/JIT. Expected: successful image build and probe evidence, or a precise first failing layer. Dispatch uses the already-authorized private repository; unused included allowance and $0 Actions budget with Stop usage Yes were authenticated before execution.
+- **Actual result:** [run 37823832032](https://github.com/sanchayata-nayal/agenthon-2026-track1/actions/runs/37823832032) failed at the first restricted child. Linux host tests: **66 passed, 86 subtests passed in 1.80 s**, no skips. Docker build and image platform/label/no-volume checks passed. Numerical probe skipped after the earlier failure. Exact logs saved to ignored `runs/ci-37823832032/workflow.log`; image inspection artifact downloaded under that run directory. Setup used Python 3.13.16; container is Python 3.13.7.
+- **Errors/unexpected:** child exited 2 with `can't open file .../solution.py: [Errno 1] Operation not permitted`. Script code never began. CPython 3.13.7 `_Py_fopen_obj` calls `set_inheritable`, which tries `ioctl(FIOCLEX)` before `fcntl`; EPERM from our filter is fatal, whereas EACCES selects its documented-in-source fallback. Base resolved to `python:3.13.7-slim-bookworm@sha256:adafcc17694d715c905b4c7bebd96907a1fd5cf183395f0ebc4d3428bd22d92d`; the built local image ID is not a published registry digest.
+- **Interpretation:** packaging/dependency installation works on this runner; sandbox compatibility does not yet work. Mocked Windows/Linux unit tests could not expose this real syscall interaction. No mock solve pass, numerical pass, House result or official score follows.
+- **Next action:** return EACCES only for the denied FIOCLEX request to activate CPython's fcntl fallback, then repeat identical Linux probes. Other ioctl requests remain denied.
+
+## EXP-20261008-003 — Repair CPython script startup under seccomp
+
+- **Objective:** verify that CPython opens and executes the script using its safe fcntl fallback while keeping ioctl operations denied.
+- **Source/config version:** parent `5e6686174fc013216d80619c888b2539d74b9f81` plus the single narrow rule in `execution.py`; exact new SHA will be recorded from the dispatched workflow. Workflow, libraries and sandbox limits unchanged.
+- **Mode/model:** synthetic code and mock House only; no inference or real credentials, model parameters N/A.
+- **Inputs:** identical unit suite, image and restricted synthetic/numerical probes from EXP-002.
+- **Change from baseline:** `ioctl` request FIOCLEX (0x5451) returns EACCES instead of default EPERM; it is still denied. The existing allowed fcntl close-on-exec path is unchanged. Sources: [CPython fileutils](https://raw.githubusercontent.com/python/cpython/v3.13.7/Python/fileutils.c), [Linux ioctl constants](https://raw.githubusercontent.com/torvalds/linux/v6.8/include/uapi/asm-generic/ioctls.h).
+- **Process/expected output:** review and push the narrow change, manually rerun contract workflow within included allowance and existing $0 stop-usage budget. Expect the original script-open error to disappear and probes to proceed; remaining errors will identify subsequent compatibility issues.
+- **Actual result:** pending.
+- **Errors/unexpected:** pending.
+- **Interpretation:** diagnosis is supported by the exact logged error and CPython source; the repair needs Linux execution evidence.
+- **Next action:** dispatch the repair revision and inspect actual logs.

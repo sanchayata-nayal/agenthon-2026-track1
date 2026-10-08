@@ -312,6 +312,10 @@ def _seccomp() -> None:
             rule("fcntl", allowed, _ScmpArgCmp(1, 4, command, 0))  # SCMP_CMP_EQ
         # A nonzero target PID could otherwise change the parent's limits.
         rule("prlimit64", allowed, _ScmpArgCmp(0, 4, 0, 0))
+        # CPython's fopen first tries ioctl(FIOCLEX) to set close-on-exec.
+        # EACCES makes it fall back to the allowed fcntl(F_SETFD); EPERM aborts
+        # opening the script. Keep ioctl denied, including this request.
+        rule("ioctl", 0x00050000 | errno.EACCES, _ScmpArgCmp(1, 4, 0x5451, 0))
         # glibc falls back to clone for pthreads if clone3 returns ENOSYS.
         rule("clone3", 0x00050000 | errno.ENOSYS)
         # Permit threads, but reject clone calls which create separate processes.
