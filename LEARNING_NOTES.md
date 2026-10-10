@@ -1,6 +1,6 @@
 # Learning notes and collaboration protocol
 
-Our success criteria are both a valid competition submission and the ability to explain, rebuild, debug, and defend the solution. The protocol below persists throughout this project. These notes describe the source as inspected on October 8–9, 2026; update them when behavior changes.
+Our success criteria are both a valid competition submission and the ability to explain, rebuild, debug, and defend the solution. The protocol below persists throughout this project. These notes preserve the submitted October 9 baseline and distinguish the October 10 improvement plans from verified implementation and experiments.
 
 ## How we work
 
@@ -18,7 +18,7 @@ For each meaningful execution, describe:
 
 For code changes, name the files and important functions, walk through critical logic, explain the behavior change, and identify the verification. Record meaningful experiments in `EXPERIMENTS.md`, including failures. Never record credentials or Team Keys. Defer deeper study to the topics below when the deadline requires focus; do not hide an unresolved assumption behind automation.
 
-## The current architecture
+## The submitted baseline architecture
 
 The LLM supplies proposed Python code. Ordinary Python orchestrates file handling, model requests, execution, and validation. A framework is unnecessary for this first loop: explicit functions make failure paths and budget consumption easy to inspect.
 
@@ -159,7 +159,7 @@ This establishes a working compatible transport and execution path with a determ
 
 ## How the release and team proof fit together
 
-The release sequence is build → test that image → inspect source/dependency notices → push → record registry digest → approve public visibility → pull without credentials and test again → pack the descriptor/proof → approve upload. These are separate evidence levels. The initial private release passed in EXP-20261009-003; the user subsequently approved public package visibility, and anonymous pull passed in EXP-20261009-004. The published container is now public while the GitHub source repository remains private. No real team ZIP or official score has been established at this update.
+The release sequence is build → test that image → inspect source/dependency notices → push → record registry digest → approve public visibility → pull without credentials and test again → pack the descriptor/proof → approve upload. These are separate evidence levels. The initial private release passed in EXP-20261009-003; the user subsequently approved public package visibility, and anonymous pull passed in EXP-20261009-004. The published container is public while the GitHub source repository remains private. The real Team 709 ZIP passed local structural/byte-binding checks and was uploaded after explicit approval as submission **970160**. The October 10 score information below is user-reported and has not been independently verified in the portal.
 
 `release.yml` builds exactly once because rebuilding between testing and pushing can produce different bytes, even from the same source. Python wheels are pinned with hashes and the base has a digest; the Debian package installation can still change. Record its actual versions, retest each release, and retain its registry digest. A local Docker image ID hashes the image configuration; the registry manifest digest identifies the pullable image manifest and layers. Use the pushed `RepoDigest` in the descriptor, never substitute the local ID or the base digest.
 
@@ -183,7 +183,54 @@ The pushed registry manifest digest is `sha256:79781f85dadabaab2621c12fa475948d6
 
 The pull, image contract/provenance checks and all three synthetic probes passed. The job took **31 seconds**, October 9 **01:28:53–01:29:24 IST** (October 8 19:58:53–19:59:24 UTC). There was **no rebuild and no unit-suite rerun**; the objective was to verify the already-built, published artifact from a fresh pull. Its HTTP mock completed in **0.531968376 seconds**, with one counted/received request, exit **0** and toy total **10**. The archived ZIP was **4,389 bytes**, containing seven evidence files; the uploader reported SHA256 `6e73696a685c56b9cb918c3f2f54ed14ef7fe51d899a4ad5c908670790ad213c`. Saved local evidence is under `runs/ci-37835983532/`.
 
-This adds accessibility evidence to the earlier build and runtime checks. It does not use a genuine House model or prove an official score, organizer-kernel support or a valid registered HMAC. The next step is the real ten-field descriptor body using this image and MIT, followed by official hidden-prompt packing for Team 709 and local structural/byte-binding checking. The Team Key stays with the user; competition upload remains a separate approval after the concrete ZIP is reviewable.
+This added accessibility evidence to the earlier build and runtime checks. It did not use a genuine House model or prove an official score, organizer-kernel support or a valid registered HMAC. The following steps were preparing the real ten-field descriptor body using this image and MIT, official hidden-prompt packing for Team 709, local structural/byte-binding checking, and the separately approved upload described below. The Team Key stayed with the user.
+
+## Case study: the real Team 709 ZIP and approved upload
+
+The user ran the official packer locally with the prepared descriptor body and **Team Number 709**, entering the Team Key through its hidden prompt. The resulting `runs/dev-submission/submission.zip` is **1,213 bytes**, with SHA256 **`9860e91c626f098263c0ecff306e83881a11fabaa62060e6a09f4a2cc5a353ee`**. `runs/dev-submission/packaging-evidence.json` records this artifact and the real anonymously tested registry reference. The root checker and independent audit passed: exactly `submission.json` and `team-claim.json`, correct team/image/Development metadata, official descriptor schema/self-digest, and claim binding to the exact descriptor bytes. The sealed descriptor matches the prepared body's intended fields.
+
+This is stronger evidence than the earlier synthetic packaging tests: it checks the actual artifact intended for upload. It still does not authenticate the HMAC. **Byte binding** means the claim's SHA256 matches the precise descriptor file in this ZIP; it detects accidental edits or mismatched files. **HMAC authentication** means proving that the claim was made with the registered secret. Our read-only checker and independent audit do not read the Team Key, so they cannot establish that second claim. Organizers verify it against registration. Neither the Team Key nor the proof value belongs in these learning notes.
+
+The approved upload used this exact ZIP. Repacking or modifying either member creates a different artifact and requires renewed checks. The ZIP is metadata and proof, not Docker layers: the organizer pulls the separately published image using its pinned registry digest. Passing local packaging checks consumes no competition attempt and establishes neither genuine House solving nor a finance score.
+
+**Authenticated portal snapshot before upload, October 9.** After the user signed in, a read-only inspection confirmed the designated account `sanchayata-nayal`, an active Development phase, **0/1 daily attempts used** and **0/23 total attempts used**, with no submissions listed. These were the observed pre-upload counters, not current October 10 allowance claims.
+
+**Approved upload and observed receipt.** The user then explicitly approved the concrete Development upload. Clicking the hidden file input initially failed to open a chooser, before selecting any file or consuming an attempt. The visible attachment button opened the chooser and the validated `submission.zip` was selected. CodaBench displayed submission **970160**, dated **October 9, 2026, 01:58 IST**, with status **Submitting** and no score at that observation. Counters became **1/1 daily** and **1/23 total** used. The receipt screenshot is saved at `runs/team709-submission-970160.jpg`. This proves an upload row was created; it does not by itself establish proof authentication, organizer dispatch, successful House execution or score.
+
+The manual upload lifecycle remains relevant for any later candidate:
+
+1. Use the confirmed designated CodaBench account and **Track 1 Development**. Check authenticated notices, the daily boundary and current attempt counters; the October 9 snapshots are historical.
+2. Review a new concrete ZIP/image and obtain approval for that later upload. The approval already used for submission 970160 persists for that action, not an unspecified replacement. The portal makes uploaded ZIPs public; the key is absent and the included proof is bound to its descriptor.
+3. Select the exact validated ZIP for the Development submission. Track 1 permits **one Development upload per team per day**, with 23 total; held/cancelled uploads count, while platform `Failed` uploads do not. Do not use another upload as a harmless interface test.
+4. Record the submission ID, time and visible status. An upload marked submitted is waiting for **manual organizer dispatch**; it is not an evaluated or accepted solution yet.
+5. Inspect eventual admissibility messages and evaluator results. Distinguish received ZIP, successful pull/authentication, agent execution, and official score. Use the actual failure evidence to choose any repair before spending a subsequent allowed attempt.
+
+This preserves traceability from source revision → tested image digest → exact ZIP bytes → official submission ID. No further upload is performed by this documentation update.
+
+## October 10: interpret the reported score and design reproducible improvements
+
+**Reported outcome, with its evidence limit.** The user reports our score as **0.0581** and the leader's score as **0.7674** on October 10. These values have not been independently checked in the live portal. The user also reports that program logs are withheld and only scores are available. Treat the numbers as aggregate feedback; they do not identify which tasks failed, how many House requests were admitted, what exceptions occurred, or whether the main issue was computation, context, formatting or runtime. Do not infer a hidden traceback, exact failed-task count, or successful rule-compliance audit from this report alone.
+
+Our reference candidate remains source **`8c235673c1914a21adfdae4f86d32c31dcbe4c65`**, registry digest **`sha256:79781f85dadabaab2621c12fa475948d6bfbcff2761b3214787089765c2b43ee`**, ZIP SHA256 **`9860e91c626f098263c0ecff306e83881a11fabaa62060e6a09f4a2cc5a353ee`**, submission **970160**. New local code is an experimental candidate until tested and released; it does not change this already-published baseline.
+
+**What the candidate implements, why, and how.** These changes address observable input-handling weaknesses rather than guessing withheld evaluator errors. They are implemented locally; tests and Linux results in `EXPERIMENTS.md` determine what has been verified. They do not change the submitted baseline or establish a score gain.
+
+| Candidate change | Reason and mechanism | Verification and limitation |
+|---|---|---|
+| Prioritize the task's requested numerical RNG seed | The baseline prompt says seed 42 universally, which can conflict with a task's simulation specification. Respect an explicit task seed and use 42 only as a fallback. This is separate from the House API sampling seed, which controls model generation. | Test conflicting-seed instructions and deterministic public simulations. A seed rule does not fix a wrong financial method. |
+| Explain legacy input-path mapping explicitly | Some instructions mention `/app/...` while actual input files are staged elsewhere. Provide the real inventory-to-`TASK_DIR` relationship and require code to use that location; preserve directory structure and avoid arbitrary basename matches when names are ambiguous. | Check representative permitted public layouts and missing/ambiguous paths. Path correctness does not establish data semantics. |
+| Inspect supplied data/schema before generation | A short text preview can hide CSV columns, Parquet schemas, shapes or missing values. Run trusted, bounded inspection code inside the existing restricted Linux runner and append useful observations to task context. This inspection needs no model request and introduces no new model provider or prepared solution. | Compare context on the same public inputs; measure bounded time/context overhead and inspect read/parse failures. Summaries can still omit information, and inspecting data is not solving finance. |
+| Permit an optional House-authored inspection action before solving | For questions that need more input information, House may propose a small Python inspection program. Execute it under the same restrictions and return bounded stdout observations before requesting the final solution. This gives the model factual feedback instead of forcing a full solution from previews. | Exercise inspection → observation → solution and failure/timeout paths with labelled mocks, then measure real public-task behavior when available. It uses the existing House request/time budget and can leave fewer calls for solving; no additional model is introduced. |
+
+Both trusted and model-authored inspection must use permitted staged inputs only. They cannot read grader assets, prepared answers, credentials or hidden tests. Model-authored code and its stdout remain untrusted; cap their size/time and retain normal secret redaction and sandbox boundaries. Inspection output belongs in context/evidence, not final task deliverables. These restrictions are part of the behavior to test, not an assumption that any Python inspector is safe.
+
+`inspection.py` is an authored data reader, copied into the restricted child process. It reads task Python as text without importing it, summarizes CSV/JSON/Parquet/XLSX, and bounds expansion and output size. `agent.py` appends that observation to the initial House prompt. A House response can request `action: inspect` with code and no deliverables; the parent executes it in a disposable output directory, returns bounded observations, and asks for `action: solve`. Only a solve action that produces its declared files can complete the task. Both actions consume the existing request/time allowance.
+
+This is an application of partial observability: the model chooses code using the information in its context, rather than the complete filesystem. An inspection is an information-gathering action. It can reduce uncertainty about column names and templates but costs time and, for House-authored inspection, a model request. We keep only three such observations and retain both the beginning and end of long diagnostic output.
+
+Three public tasks mention Plotly. The candidate adds hash-locked Plotly and its Narwhals dependency while preserving existing dependency versions. Plotly builds interactive chart specifications in Python and can embed its JavaScript into a standalone HTML file. This supports offline HTML deliverables; browser-based image export is not introduced. A synthetic Linux export probe verifies compatibility with the existing confinement before release.
+
+**Expected experiment, not a promised score gain.** Use the same permitted public task selection and checker version for baseline and candidate, record exact code/configuration changes, request counts, runtime, deliverables and checker results, and keep synthetic interfaces separate from House solving. First verify each change's failure path, then compare solving outcomes without selecting the best of repeated attempts. Explain whether gains came from better input information, fewer path/seed errors, more calls, or a different task mix. With only aggregate official feedback, these reproducible public experiments provide diagnosable evidence without claiming access to withheld logs or hidden tasks.
 
 ## Study roadmap after the immediate blocker
 

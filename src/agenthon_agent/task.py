@@ -8,7 +8,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-UUID = re.compile(r"\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\b")
+UUID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 EXCLUDED = {"checks", ".git", "reference", "reference_data", "solution", "dev", "__pycache__"}
 CONTROL_FILES = {"card.toml", "manifest.json", "Dockerfile", "AGENTS.md", "test.sh"}
 MAX_STAGE_BYTES = 42 * 1024 * 1024
@@ -33,6 +33,14 @@ class Task:
 
     def context(self) -> str:
         parts = ["TASK INSTRUCTIONS:\n" + self.instruction, "SUPPLIED FILES (relative to TASK_DIR):"]
+        if any(relative.parts[:2] == ("environment", "data") for relative in self.files):
+            parts.append("INPUT PATH TRANSLATION: legacy /app/data and /input/data in prose mean "
+                         "TASK_DIR/environment/data in this task. Example: /app/data/prices.csv -> "
+                         "os.path.join(os.environ['TASK_DIR'], 'environment', 'data', 'prices.csv'). "
+                         "Use only filenames actually listed below; do not invent or duplicate data.")
+        elif any(relative.parts[:1] == ("data",) for relative in self.files):
+            parts.append("INPUT PATH TRANSLATION: legacy /app/data means TASK_DIR/data. "
+                         "Use the actual supplied filenames listed below.")
         for relative in self.files[:160]:
             path = self.root / relative
             size = path.stat().st_size

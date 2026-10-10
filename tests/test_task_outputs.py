@@ -59,6 +59,19 @@ class TaskOutputTests(unittest.TestCase):
         self.assertEqual(loaded.timeout_seconds, 120)
         self.assertNotIn(Path("card.toml"), loaded.files)
 
+    def test_context_explains_actual_legacy_input_path_translation(self):
+        data = self.input / "environment" / "data"
+        data.mkdir(parents=True)
+        (data / "synthetic.csv").write_text("price\n2\n", encoding="utf-8")
+        (self.input / "instruction.md").write_text("Read /app/data/synthetic.csv.", encoding="utf-8")
+        loaded = load_task(self.input)
+        self.assertIn("TASK_DIR/environment/data", loaded.context())
+        self.assertIn("environment/data/synthetic.csv", loaded.context())
+        staged = self.root / "staged"
+        loaded.stage(staged)
+        self.assertEqual((staged / "environment/data/synthetic.csv").read_text(), "price\n2\n")
+        self.assertFalse((staged / "data").exists())  # No duplicate copies or expanded scratch use.
+
     def test_oversized_task_staging_is_rejected_before_copy(self):
         with (self.input / "large.bin").open("wb") as stream:
             stream.truncate(task.MAX_STAGE_BYTES + 1)

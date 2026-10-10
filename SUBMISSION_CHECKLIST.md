@@ -8,7 +8,7 @@ Target: a validated Development artifact by October 11–12. Registration/Develo
 - [x] Designated CodaBench account ready; Track 1 entry requested (user report, October 9).
 - [x] Track 1 approval and visible Development upload area confirmed by user on October 9. Public overview/Submission Format inspected; authenticated account details remain unchecked.
 - [x] Team Number 709 and local Team Key availability confirmed by user; key never shared in chat.
-- [ ] Real Team Key entered only in the official packer's trusted hidden terminal prompt.
+- [x] User reports running the official hidden-prompt packer; real Team 709 ZIP exists and passes local checks. Root never read or entered the Team Key.
 - [ ] Authenticated Development competition link, remaining upload count and day boundary confirmed.
 - [x] Public competition URL supplied and Submission Format inspected: https://www.codabench.org/competitions/17765/#/pages-tab. Organizer dispatch is manual; uploaded ZIPs are public.
 - [x] Official House runtime injection/offline limits reviewed: evaluator supplies endpoint/model/per-unit token/proxies; local House access is not a documented packaging prerequisite. Authenticated participant notices still need checking.
@@ -39,23 +39,24 @@ Target: a validated Development artifact by October 11–12. Registration/Develo
 - [x] User approved public package visibility and source exposure; GitHub confirms public container, repository API confirms private source.
 - [x] Actual image digest recorded; public anonymous pull from empty Docker credential directory passed for sha256:79781f85dadabaab2621c12fa475948d6bfbcff2761b3214787089765c2b43ee.
 - [x] Portable Python 3.13.7 and `.venv313` provisioned; released toolkit v2.6.0 installed; contract version 1.1.0 and exemplar card verified.
-- [ ] Full packaging compatibility validated with canonical fixture/parser; descriptor prepared only after actual license/team/image values exist.
+- [x] Local packaging compatibility validated with canonical schema/parser on the real ZIP, after actual license/team/image values existed. Organizer proof authentication/acceptance remain pending.
 - [x] Ten-field real descriptor preparation body created from verified public image and MIT; schema validated, two toolkit-derived fields omitted. This is not the sealed descriptor yet.
-- [x] Synthetic official packer works on Windows; local ZIP checker covers exact members, schema/parser, self-digest, claim byte binding and tamper cases. HMAC authentication remains organizer-only; no real participant ZIP created.
-- [ ] Development descriptor uses `agenthon2026-coding-dev`, `coding`, `dev`, `api`, interface `2.0` and truthful five-field House disclosure.
-- [x] Preparation body has real digest/license and no fabricated alias/extra fields; final sealed ZIP validation still pending.
-- [ ] Derived alias obtained automatically by the official pack command; no separate alias command required.
-- [ ] Packed after last descriptor change: `python -m qfbench2_common.cli submission pack --descriptor runs/dev-submission/descriptor-body.json --team-number 709 --out runs/dev-submission/submission.zip` (hidden Team Key prompt).
-- [ ] ZIP contains toolkit-generated `submission.json` and `team-claim.json`; no Team Key, registry credentials or image layers. Uploaded ZIP/proof are public; proof is bound to this descriptor's bytes.
+- [x] Synthetic official packer/tamper tests and real ZIP checker pass. Root rerun and independent audit confirm exact members, schema/parser, self-digest and claim byte binding; HMAC authentication remains organizer-only.
+- [x] Actual sealed Development descriptor uses `agenthon2026-coding-dev`, `coding`, `dev`, `api`, interface `2.0` and truthful five-field House disclosure.
+- [x] Actual sealed descriptor matches prepared fields plus toolkit-derived alias/digest, with no extra fields; image matches anonymous-pull evidence.
+- [x] Derived alias obtained by official pack command: `team-ba5b435b23a5f0cc033588de481981e0`. It has not been authenticated against the registered key by organizers yet.
+- [x] User ran `python -m qfbench2_common.cli submission pack --descriptor runs/dev-submission/descriptor-body.json --team-number 709 --out runs/dev-submission/submission.zip` after the descriptor preparation, then the checker. Preparation body remains unchanged.
+- [x] Real ZIP has exactly toolkit-generated `submission.json` and `team-claim.json` at root; neither member has a key/credential field or image layers. Public proof is bound to these descriptor bytes. ZIP 1,213 bytes/SHA256 `9860e91c626f098263c0ecff306e83881a11fabaa62060e6a09f4a2cc5a353ee`; EXP-20261009-006 records evidence.
 
 ## Upload and verification
 
-- [ ] User approves the concrete ZIP/image before upload.
-- [ ] Correct designated account and Development portal used; submission ID and visible status recorded.
+- [x] User approved the first concrete ZIP upload on October9; subsequent artifacts still require approval.
+- [x] First upload used designated account sanchayata-nayal and Development; submission970160, initiallySubmitting, October9 01:58IST; receipt saved.
 - [ ] Admissibility and evaluator feedback reviewed; official acceptance/score kept separate from local tests.
+- [x] User reports first score0.0581 and leader0.7674 on October10; logs withheld. This does not establish independently inspected task verdicts or candidate improvements.
 - [ ] Respect T1 limit: one Development upload/team/day, 23 total. Held/cancelled uploads count; platform `Failed` uploads do not. Local validation/packing consume none.
 - [ ] Final portal/instructions checked before the one designated Final upload; no separate participant Verification upload assumed.
 
 Official references: [submission guide](https://www.agenthon.net/guides/submission-format/), [Track CLI](https://github.com/Agenthon-2026/track1-coding-public/blob/main/SUBMISSION_CLI.md), [House model](https://github.com/Agenthon-2026/Agenthon2026-public/blob/main/docs/HOUSE-MODEL.md), [runtime](https://github.com/Agenthon-2026/Agenthon2026-public/blob/main/docs/DEVELOPMENT-RUNTIME.md), [team proof](https://github.com/Agenthon-2026/Agenthon2026-public/blob/main/starter-packs/track1/TEAM-CLAIM.md).
 
-Linux validation: repository/source push/checks, MIT/private release, public container visibility and anonymous-pull checks were explicitly authorized. Included allowance and $0 paid-overage stops were verified before dispatch. Release run `37833749802` and anonymous pull run `37835983532` passed all stages; evidence saved/read back locally. See `EXPERIMENTS.md`. Synthetic/mocked checks do not establish genuine House task performance. Competition upload still requires separate approval.
+Linux validation: repository/source push/checks, MIT/private release, public container visibility and anonymous-pull checks were explicitly authorized. Included allowance and $0 paid-overage stops were verified before dispatch. Release run `37833749802` and anonymous pull run `37835983532` passed all stages; evidence saved/read back locally. See `EXPERIMENTS.md`. Synthetic/mocked checks do not establish genuine House task performance. The first ZIP upload was approved and created submission 970160. A later image publication and competition upload require approval for the concrete candidate.

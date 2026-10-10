@@ -502,6 +502,8 @@ import arch
 import polars
 import matplotlib
 import openpyxl
+import plotly
+import plotly.graph_objects as go
 
 task = Path(os.environ["TASK_DIR"])
 output = Path(os.environ["OUTPUT_DIR"])
@@ -537,8 +539,12 @@ pd.DataFrame({"x": [1, 2]}).to_parquet(output / "sandbox_probe.parquet", index=F
 assert pd.read_parquet(output / "sandbox_probe.parquet")["x"].tolist() == [1, 2]
 assert abs(scipy.stats.norm.cdf(0) - 0.5) < 1e-12
 assert polars.DataFrame({"x": [1, 2]}).height == 2
+chart = go.Figure(go.Scatter(x=[1, 2], y=[2, 3])).to_html(include_plotlyjs=True, full_html=True)
+assert 'Plotly.newPlot' in chart and '<html>' in chart
+assert 'src="https://cdn.plot.ly/' not in chart
+assert len(chart.encode('utf-8')) < 64 * 1024**2
 versions = {module.__name__: module.__version__ for module in
-            (np, pd, scipy, pyarrow, numba, sklearn, statsmodels, arch, polars, matplotlib, openpyxl)}
+            (np, pd, scipy, pyarrow, numba, sklearn, statsmodels, arch, polars, matplotlib, openpyxl, plotly)}
 output.joinpath("sandbox_probe.json").write_text(json.dumps({"synthetic_only": True, "versions": versions}))
 print(json.dumps({"synthetic_only": True, "filesystem_network_process_checks": "passed", "versions": versions}))
 '''

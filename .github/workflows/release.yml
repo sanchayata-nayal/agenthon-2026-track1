@@ -1,4 +1,4 @@
-name: Build, verify and push private release candidate
+name: Build, verify and push approved release candidate
 
 # Do not dispatch until the user approves image publication and a license choice.
 # This workflow never changes package visibility or uploads to CodaBench.
@@ -13,13 +13,18 @@ on:
         description: Explicit participant license choice (MIT, Apache-2.0 or BSD-3-Clause)
         required: true
         type: string
+      expected_package_visibility:
+        description: Existing package visibility approved for this release; workflow never changes it
+        required: true
+        type: choice
+        options: [private, public]
 
 permissions:
   contents: read
 
 # Finish a push already in progress; release runs must not overlap.
 concurrency:
-  group: private-image-release
+  group: image-release
   cancel-in-progress: false
 
 jobs:
@@ -48,6 +53,7 @@ jobs:
         env:
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
           SPDX_LICENSE: ${{ inputs.spdx_license }}
+          EXPECTED_PACKAGE_VISIBILITY: ${{ inputs.expected_package_visibility }}
         run: |
           python - <<'PY'
           import hashlib, json, os, re, subprocess
@@ -60,6 +66,9 @@ jobs:
               raise SystemExit("Checkout does not match the approved commit.")
           if selected not in {"MIT", "Apache-2.0", "BSD-3-Clause"}:
               raise SystemExit("Supply an explicit supported SPDX license choice.")
+          visibility = os.environ["EXPECTED_PACKAGE_VISIBILITY"]
+          if visibility not in {"private", "public"}:
+              raise SystemExit("Supply an explicit expected package visibility.")
           license_path = Path("LICENSE")
           if license_path.is_symlink() or not license_path.is_file() or not 0 < license_path.stat().st_size <= 128 * 1024:
               raise SystemExit("A nonempty regular root LICENSE is required; select the license before dispatch.")
@@ -79,7 +88,8 @@ jobs:
           (evidence / "preflight.json").write_text(json.dumps({
               "source_commit": sha, "participant_license": selected, "source_repository": repository,
               "image_repository": image_repository, "image_tag": image_tag, "file_sha256": hashes,
-              "house_model": "not tested", "anonymous_pull": "pending public visibility approval"
+              "expected_package_visibility": visibility,
+              "house_model": "not tested", "anonymous_pull": "pending credential-free verification"
           }, indent=2) + "\n")
           with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
               stream.write(f"image_repository={image_repository}\nimage_tag={image_tag}\n")
@@ -155,6 +165,27 @@ jobs:
             -v "$PWD/runs/http-evidence:/evidence" \
             -v "$PWD/scripts:/checks:ro" --entrypoint python \
             agenthon-track1:release /checks/http_cli_probe.py
+      - name: Checkout pinned permitted public input fixtures
+        uses: actions/checkout@v4
+        with:
+          repository: Agenthon-2026/track1-coding-public
+          ref: 3fa6e295601b18e0427502117a26ac4fcf32cdb2
+          path: practice
+          persist-credentials: false
+      - name: Inspect public input schemas under the actual child restrictions (no model)
+        run: |
+          mkdir -p runs/inspection-evidence
+          chmod 777 runs/inspection-evidence
+          docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
+            --security-opt no-new-privileges --network=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --pids-limit 256 --ulimit nofile=1024:1024 --ulimit nproc=256:256 \
+            --cpus 2 --memory 4g --memory-swap 4g \
+            -v "$PWD/practice/units:/practice/units:ro" \
+            -v "$PWD/runs/inspection-evidence:/evidence" \
+            -v "$PWD/scripts:/checks:ro" --entrypoint python \
+            agenthon-track1:release /checks/inspection_probe.py \
+            --units-dir /practice/units --out /evidence/public-input-inspection.json
       - name: Collect existing dependency versions and license metadata offline
         run: |
           docker run --rm --read-only --user 65534:65534 --cap-drop=ALL \
@@ -177,19 +208,20 @@ jobs:
           actual = {record["path"]:record["sha256"] for record in inventory["participant_files"]}
           assert actual == expected, "Participant files differ from the approved source/lock/license."
           PY
-      - name: Push only the verified image to a private GHCR package
+      - name: Push only the verified image to the approved GHCR package
         id: push
         env:
           GH_RELEASE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_REPOSITORY: ${{ steps.preflight.outputs.image_repository }}
           IMAGE_TAG: ${{ steps.preflight.outputs.image_tag }}
+          EXPECTED_PACKAGE_VISIBILITY: ${{ inputs.expected_package_visibility }}
         run: |
           # The workflow token exists only in this step's environment. It is never
           # passed as a build argument, put in the image, or written into evidence.
           export DOCKER_CONFIG
           DOCKER_CONFIG="$(mktemp -d)"
           trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf -- "$DOCKER_CONFIG"' EXIT
-          cat > runs/release/check_private_package.py <<'PY'
+          cat > runs/release/check_package_visibility.py <<'PY'
           import json, os, sys
           from pathlib import Path
           from urllib.error import HTTPError, URLError
@@ -224,22 +256,23 @@ jobs:
               try:
                   metadata = read_api(route)
                   visibility = metadata.get("visibility")
-                  if visibility != "private":
-                      raise ValueError("Existing package is not private; release was refused.")
+                  if visibility != os.environ["EXPECTED_PACKAGE_VISIBILITY"]:
+                      raise ValueError("Existing package visibility differs from the approved release; refused.")
               except HTTPError as error:
                   status = error.code
                   error.close()
-                  if stage == "before" and status == 404:
+                  if stage == "before" and status == 404 and os.environ["EXPECTED_PACKAGE_VISIBILITY"] == "private":
                       visibility = "not found; first publication defaults private"
                   else:
-                      raise ValueError(f"Cannot verify private package (HTTP {status}).") from None
+                      raise ValueError(f"Cannot verify approved package (HTTP {status}).") from None
               Path(f"runs/release/package-visibility-{stage}.json").write_text(json.dumps({
                   "stage": stage, "package": os.environ["IMAGE_REPOSITORY"], "visibility": visibility,
+                  "expected_visibility": os.environ["EXPECTED_PACKAGE_VISIBILITY"],
                   "visibility_changed_by_workflow": False}, indent=2) + "\n")
           except (HTTPError, URLError, OSError, ValueError, KeyError, TypeError):
               raise SystemExit("Package visibility could not be verified safely; inspect package settings. No visibility change was attempted.") from None
           PY
-          python runs/release/check_private_package.py before
+          python runs/release/check_package_visibility.py before
           printf '%s' "$GH_RELEASE_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker tag agenthon-track1:release "$IMAGE_TAG"
           docker push "$IMAGE_TAG"
@@ -259,19 +292,20 @@ jobs:
               "source_commit": os.environ["GITHUB_SHA"], "image_reference": reference,
               "registry_digest": digest, "local_image_id": image["Id"],
               "synthetic_probes": "passed before push", "house_model": "not tested",
-              "anonymous_pull": "pending approved public visibility and credential-free pull",
+              "package_visibility": os.environ["EXPECTED_PACKAGE_VISIBILITY"],
+              "anonymous_pull": "pending credential-free pull verification",
               "competition_upload": "not performed"}, indent=2) + "\n")
           with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
               stream.write(f"digest={digest}\nimage_reference={reference}\n")
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as stream:
               stream.write(f"Verified image pushed: {reference}\n\n")
-              stream.write("Package visibility is not changed. Anonymous pull verification remains pending after explicit public visibility approval. House performance and competition acceptance are unverified.\n")
+              stream.write("Package visibility is not changed. Anonymous pull verification remains pending. House performance and competition acceptance are unverified.\n")
           PY
-          python runs/release/check_private_package.py after
+          python runs/release/check_package_visibility.py after
       - name: Prepare synthetic evidence ownership
         if: always()
         run: |
-          for directory in runs/contract runs/numerical runs/http-output runs/http-evidence; do
+          for directory in runs/contract runs/numerical runs/http-output runs/http-evidence runs/inspection-evidence; do
             if [ -d "$directory" ]; then
               sudo chown -R "$(id -u):$(id -g)" "$directory"
             fi
@@ -280,7 +314,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: private-release-evidence
+          name: release-evidence
           retention-days: 1
           if-no-files-found: warn
           path: |
@@ -289,3 +323,4 @@ jobs:
             runs/numerical/
             runs/http-output/
             runs/http-evidence/
+            runs/inspection-evidence/

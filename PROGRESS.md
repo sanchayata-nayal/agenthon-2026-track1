@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: October 9, 2026 (IST). Target: tested Development artifact by October 11–12; hard cutoff October 13, 17:29 IST.
+Last updated: October 10, 2026 (IST). First Development upload created October 9; hard cutoff October 13, 17:29 IST. Current priority: improve the measured baseline.
 
 ## Completed
 
@@ -25,26 +25,28 @@ Last updated: October 9, 2026 (IST). Target: tested Development artifact by Octo
 - Prepared manual release/private-push and credential-free pull workflows, bounded offline image inventory, descriptor-body helper and read-only ZIP checker. Synthetic official Windows packing and tamper checks pass. Latest host suite: 79 passed, 2 skipped, 86 subtests; both skips are Windows link-creation restrictions. Release execution is recorded below; anonymous-pull workflow remains undispatched.
 - User approved MIT and the prepared private GHCR release on October 9. Added the complete participant notice, Docker allowlist entry, image license label and `/opt/agent/LICENSE` copy. Public visibility and CodaBench upload remain separate approvals.
 - Private release run `37833749802` at `8c235673c1914a21adfdae4f86d32c31dcbe4c65` passed all stages: Linux 80 passed/1 intentional skip/86 subtests, build, three synthetic probes, offline inventory/source hash comparison and private push. Registry digest `sha256:79781f85dadabaab2621c12fa475948d6bfbcff2761b3214787089765c2b43ee`; API confirms private. Twelve evidence files, logs and metadata saved; trusted local readback/hash manifest passed. Inventory records 29 Python/97 Debian packages and 9 participant files with MIT included.
-- User approved public container visibility and anonymous-pull checks October 9. GitHub setting confirms public; source repository API remains private. Run `37835983532` passed credential-free digest pull and all three synthetic probes without rebuild; seven evidence files/logs/metadata saved and verified locally. Job 31 s. User confirmed Team Number 709 and local Team Key access. The real ten-field descriptor input is prepared at `runs/dev-submission/descriptor-body.json`; no real team ZIP or key handling yet.
+- User approved public container visibility and anonymous-pull checks October 9. GitHub setting confirms public; source repository API remains private. Run `37835983532` passed credential-free digest pull and all three synthetic probes without rebuild; seven evidence files/logs/metadata saved and verified locally. Job 31 s. User confirmed Team Number 709 and local Team Key access. The real ten-field descriptor input is prepared at `runs/dev-submission/descriptor-body.json`.
+- User ran the official hidden-prompt packer and checker for Team 709. Root checker rerun and independent read-only audit passed for the real 1,213-byte ZIP: exact two root members, canonical schema/parser, self-digest, claim schema 2.0, correct team and descriptor-byte binding. It matches the prepared body and anonymously tested image. ZIP SHA256 `9860e91c626f098263c0ecff306e83881a11fabaa62060e6a09f4a2cc5a353ee`; evidence saved. Root did not read or enter the Team Key.
+- User approved the concrete first ZIP upload; authenticated page confirmed designated account and unused allowance. CodaBench created **970160**, October 9 01:58 IST, initially Submitting/no score; receipt screenshot saved. One daily and one total attempt used at that snapshot. October 10 user reports **0.0581** and leader **0.7674**; current score UI not independently verified. User confirms program logs withheld, only scores available.
+- Audited all 86 permitted public input interfaces: 40 legacy input paths, 20 seed mentions, six long Python templates, three Plotly mentions; no staging/inventory cap failure. Candidate input-observation/protocol/seed/path/dependency improvements are being validated separately from the submitted image.
 
 ## Pending
 
-- Inspect authenticated Development portal details/remaining limits before submission. User reports approval and visible upload area; no upload has been made by this project.
+- Recheck authenticated allowance before any next separately approved upload. The first upload exists; root cannot inspect Chrome this turn due browser URL verification failure.
 - Genuine model behavior remains untested. Official offline runs offer no House service; evaluator injection is documented, and local House access is not a packaging prerequisite. Confirm authenticated participant notices; keep credentials outside chat and source control.
 - Keep exact tested revision/evidence linked in experiment records; included allowance, paid-overage blocking and private visibility were verified before dispatch. No more reruns are needed for documentation-only updates.
 - Confirm organizer-host Landlock ABI >=3/support. The hosted runner passed the actual synthetic restrictions and numerical probes, which does not establish every host or adversarial case.
-- Complete compatibility/packaging validation of toolkit v2.6.0 and broader task-library coverage.
+- Broaden task-library coverage using actual task outcomes; local toolkit v2.6.0 packaging validation now passes for the real ZIP.
 - Run a genuine House task when authorized runtime access is available; keep public checker and official-score evidence separate from synthetic HTTP success.
-- Have the user run the official hidden-prompt packer with Team Number 709, then check the real ZIP. Do not read the Team Key through chat or automate its entry.
-- Produce the toolkit-generated ZIP with actual image/team/license values and hidden Team Key prompt; obtain separate upload approval.
-- Confirm Development upload status and evaluator feedback; prepare the one designated Final artifact later.
+- Complete candidate host-safe tests and hardened Linux public-input/schema/library probes. Confirm included Actions allowance/$0 stop before dispatch; current token cannot read billing and no permission expansion was attempted.
+- Preserve the submitted baseline; publish/package/upload a tested candidate only with concrete approval. Genuine House-score improvement remains unmeasured. Prepare the one designated Final artifact later.
 
 ## Session state
 
-**Completed:** first agent, Python 3.13 setup, private repository, cost controls, Linux probes/HTTP mock, synthetic packing tools and MIT private image release with real registry digest and saved inventory/evidence.
+**Completed:** first agent, Python 3.13 setup, private repository, cost controls, Linux probes/HTTP mock, MIT release/public anonymous pull, and the real Team 709 ZIP with local validation and saved evidence.
 
-**Current state:** Linux synthetic execution, HTTP/CLI mock and adapted organizer example checks pass. The tested image is public on GHCR and anonymously pullable; source repository remains private. Genuine House reasoning and organizer-host compatibility remain unverified. Descriptor input prepared; no real team ZIP, upload or official score exists.
+**Current state:** first upload 970160 exists, user-reported score 0.0581. Submitted image remains unchanged/public. Candidate host tests pass: 111 passed, three skips (two Windows links, one unavailable host openpyxl), 91 subtests; Linux build/input/library checks are next. Program logs are withheld per user; specific failure causes are unknown. Synthetic/interface checks do not establish a candidate score gain.
 
-**Next action:** user enters the Team Key only in the official packer's hidden terminal prompt and runs the local ZIP checker; inspect actual metadata/check result before upload approval.
+**Next action:** finish candidate regression and Linux input-inspection validation, then review the exact candidate image for the next approved Development attempt.
 
-**Deadline risk:** organizer-kernel portability and image/descriptor preparation still need resolution. Portal overview says gVisor, while the current official runtime guide selects runc; organizer Landlock support remains unverified. CodaBench approval/upload access is confirmed by the user. Genuine House behavior remains untested; offline access is not a documented packaging prerequisite. Task-library gaps and one upload per day reduce recovery time. Avoid late architectural changes.
+**Deadline risk:** organizer-kernel portability and genuine House behavior remain unverified. Portal overview says gVisor, while the current official runtime guide selects runc; organizer Landlock support remains unverified. CodaBench approval/upload access is confirmed by the user. Offline House access is not a documented packaging prerequisite. Task-library gaps, manual dispatch and one upload per day reduce recovery time. An early Development upload will provide evidence for the next fix.
