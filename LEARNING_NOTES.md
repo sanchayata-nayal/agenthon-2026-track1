@@ -211,9 +211,9 @@ This preserves traceability from source revision → tested image digest → exa
 
 **Reported outcome, with its evidence limit.** The user reports our score as **0.0581** and the leader's score as **0.7674** on October 10. These values have not been independently checked in the live portal. The user also reports that program logs are withheld and only scores are available. Treat the numbers as aggregate feedback; they do not identify which tasks failed, how many House requests were admitted, what exceptions occurred, or whether the main issue was computation, context, formatting or runtime. Do not infer a hidden traceback, exact failed-task count, or successful rule-compliance audit from this report alone.
 
-Our reference candidate remains source **`8c235673c1914a21adfdae4f86d32c31dcbe4c65`**, registry digest **`sha256:79781f85dadabaab2621c12fa475948d6bfbcff2761b3214787089765c2b43ee`**, ZIP SHA256 **`9860e91c626f098263c0ecff306e83881a11fabaa62060e6a09f4a2cc5a353ee`**, submission **970160**. New local code is an experimental candidate until tested and released; it does not change this already-published baseline.
+Our submitted baseline remains source **`8c235673c1914a21adfdae4f86d32c31dcbe4c65`**, registry digest **`sha256:79781f85dadabaab2621c12fa475948d6bfbcff2761b3214787089765c2b43ee`**, ZIP SHA256 **`9860e91c626f098263c0ecff306e83881a11fabaa62060e6a09f4a2cc5a353ee`**, submission **970160**. Candidate `923db91` has now been tested and published under separate approval; it does not change this submitted baseline or its reported score.
 
-**What the candidate implements, why, and how.** These changes address observable input-handling weaknesses rather than guessing withheld evaluator errors. They are implemented locally; tests and Linux results in `EXPERIMENTS.md` determine what has been verified. They do not change the submitted baseline or establish a score gain.
+**What the candidate implements, why, and how.** These changes address observable input-handling weaknesses rather than guessing withheld evaluator errors. Tests, release and anonymous-pull results in `EXPERIMENTS.md` determine what has been verified. They do not change the submitted baseline or establish a score gain.
 
 | Candidate change | Reason and mechanism | Verification and limitation |
 |---|---|---|
@@ -231,6 +231,14 @@ This is an application of partial observability: the model chooses code using th
 Three public tasks mention Plotly. The candidate adds hash-locked Plotly and its Narwhals dependency while preserving existing dependency versions. Plotly builds interactive chart specifications in Python and can embed its JavaScript into a standalone HTML file. This supports offline HTML deliverables; browser-based image export is not introduced. A synthetic Linux export probe verifies compatibility with the existing confinement before release.
 
 **Expected experiment, not a promised score gain.** Use the same permitted public task selection and checker version for baseline and candidate, record exact code/configuration changes, request counts, runtime, deliverables and checker results, and keep synthetic interfaces separate from House solving. First verify each change's failure path, then compare solving outcomes without selecting the best of repeated attempts. Explain whether gains came from better input information, fewer path/seed errors, more calls, or a different task mix. With only aggregate official feedback, these reproducible public experiments provide diagnosable evidence without claiming access to withheld logs or hidden tasks.
+
+## October 10: connect the published candidate to a fresh ZIP
+
+Approved source `923db912561a7d88586f13c660c2fa58e9291352` passed release 38072118037 and anonymous pull 38072466285. Its registry digest is `sha256:2e2ce3a3986610ec14f8e8e299c70811a8f0cd0737d2f8f51acc8802c0c647a1`. The tested, pushed and anonymously pulled image IDs match; all ten participant file hashes match the approved Git blobs. These comparisons connect source to the actual published bytes. The Linux suite passed 110 tests and 91 subtests, with four host-tooling skips. All 86 public input inspections completed with zero reader errors; this counts input inspections, not solved finance tasks.
+
+The fresh input body is `runs/dev-candidate-923db91/descriptor-body.json`: 622 bytes, SHA256 `9d98e27f9a57327b130bcc371891b3df41d2e4d1c46db2a73b7010c84dbdc444`. Only its image field differs from the baseline body. The official packer must now seal a new descriptor and generate a new proof through the user's hidden local Team Key prompt. A changed image reference changes the descriptor bytes, so the old proof cannot bind to this candidate. Keep the original ZIP unchanged as the reproducible baseline.
+
+Use the two candidate pack/check commands in README.md. Expected result: a new ZIP containing exactly `submission.json` and `team-claim.json`, then `zip_structure_and_byte_binding: passed`. This validates structure and byte binding; organizers authenticate the proof, run House and measure the score. Packing invokes no model or generated task code and launches no hosted job. A concrete validated ZIP and current attempt allowance must be reviewed before requesting its separate upload approval.
 
 ## Study roadmap after the immediate blocker
 
