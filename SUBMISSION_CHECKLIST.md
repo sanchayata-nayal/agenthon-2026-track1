@@ -50,6 +50,10 @@ Target: a validated Development artifact by October 11–12. Registration/Develo
 
 ## Upload and verification
 
+- [x] Candidate source `923db91` passed no-publish Linux run38071411004 and local evidence readback; all86 public inspections completed,208/226 files,zero reader errors. This is input/runtime compatibility, not finance performance.
+- [ ] Candidate published after concrete approval, inventory/provenance verified, and its new digest anonymously pulled. Baseline image checks above do not transfer automatically to a rebuilt image.
+- [ ] Fresh candidate descriptor/proof/ZIP generated and validated separately; preserve the uploaded baseline ZIP unchanged.
+
 - [x] User approved the first concrete ZIP upload on October9; subsequent artifacts still require approval.
 - [x] First upload used designated account sanchayata-nayal and Development; submission970160, initiallySubmitting, October9 01:58IST; receipt saved.
 - [ ] Admissibility and evaluator feedback reviewed; official acceptance/score kept separate from local tests.
