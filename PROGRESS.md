@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: October 10, 2026 (IST). First Development upload created October 9; hard cutoff October 13, 17:29 IST. Current priority: improve the measured baseline.
+Last updated: October 12, 2026 (IST). First Development upload created October 9. General upload cutoff: October 13, 17:29 IST; refreshed FAQ says last Development runs start by October 13, 01:30 IST. Current priority: resolve pending candidate intake/scheduling with organizers.
 
 ## Completed
 
@@ -31,7 +31,9 @@ Last updated: October 10, 2026 (IST). First Development upload created October 9
 - Audited all 86 permitted public input interfaces: 40 legacy input paths, 20 seed mentions, six long Python templates, three Plotly mentions; no staging/inventory cap failure. Candidate input-observation/protocol/seed/path/dependency improvements are being validated separately from the submitted image.
 - Candidate source `923db912561a7d88586f13c660c2fa58e9291352` privately committed/pushed. Host suite 111 passed/3 skips/91 subtests. No-publish Linux run `38071411004` passed every stage: 110 passed/4 host-tooling skips/91 subtests, image contract, confinement/numerical/JIT/offline Plotly/HTTP probes, all 86 public input inspections. Inspection 208/226 files, 18 bounded omissions across three tasks, zero reader errors, 16.5371 s. Seven evidence files/logs saved and trusted readback/hash manifest passed. At that stage there was no candidate registry digest or score; approved publication followed below.
 - User approved candidate publication/pull on October10. Fixed private branch `codex/release-923db91` preserves the exact approved commit. Release38072118037 passed every gate and published digest `sha256:2e2ce3a3986610ec14f8e8e299c70811a8f0cd0737d2f8f51acc8802c0c647a1`; package remained public,source private. Anonymous38072466285 passed in39s with empty Docker credential directory; pulled/tested/pushed IDs match. Root readback and independent release audit pass;13 release and7 pull files/logs saved. No House inference or candidate score.
-- Prepared fresh ten-field body `runs/dev-candidate-923db91/descriptor-body.json`,622bytes,SHA256 `9d98e27f9a57327b130bcc371891b3df41d2e4d1c46db2a73b7010c84dbdc444`; schema validation/only-image difference passed. Original1213-byte ZIP hash unchanged. Candidate proof/ZIP not generated; user must enter key at official local hidden prompt.
+- Prepared fresh ten-field body `runs/dev-candidate-923db91/descriptor-body.json`,622bytes,SHA256 `9d98e27f9a57327b130bcc371891b3df41d2e4d1c46db2a73b7010c84dbdc444`; schema validation/only-image difference passed. At that preparation stage candidate proof/ZIP awaited the user; original ZIP remained unchanged.
+- Actual candidate ZIP validated October 11 and rechecked October 12: 1,213 bytes, SHA256 `9ff3ffd20e1d6e7292bc0bce2c77198d5f8b0a740d2339cc7bb796a3c4652466`, correct image, Team 709 byte binding and prepared-body match. User authorized agent upload; browser URL verification stopped that UI attempt before upload. Agent performed no upload.
+- User-pasted October 12 portal text reports 977195 Submitting (displayed 2026-10-11 16:23), 975357 Cancelled (2026-10-10 23:41), daily 1/1 and total 3/23 used. Portal timezone and exact uploaded bytes are unverified. Fresh support draft/evidence saved; no organizer message sent.
 
 ## Pending
 
@@ -42,14 +44,14 @@ Last updated: October 10, 2026 (IST). First Development upload created October 9
 - Broaden task-library coverage using actual task outcomes; local toolkit v2.6.0 packaging validation now passes for the real ZIP.
 - Run a genuine House task when authorized runtime access is available; keep public checker and official-score evidence separate from synthetic HTTP success.
 - Candidate host and Linux checks are complete. User reports 11/3,000 included Actions minutes and $0 billed before this run; existing $0 stop controls were verified earlier. Current token cannot read billing usage; no scope expansion or paid settings change occurred.
-- Preserve the submitted baseline. Candidate publication/pull approval has been completed; its body is prepared, and the user must run the official hidden-prompt packer. Obtain separate approval for the actual validated ZIP upload. Genuine House-score improvement remains unmeasured. Prepare the one designated Final artifact later.
+- Preserve the baseline and validated candidate. Publication/pull and user-requested upload authorization exist; reported uploads are already pending/cancelled and daily allowance is exhausted. Resolve 977195 with organizers before using another attempt. Genuine House-score improvement remains unmeasured. Prepare the one designated Final artifact later.
 
 ## Session state
 
-**Completed:** candidate923db91 built/tested/published under approval; exact digest anonymously pulled and matched against tested bytes. Evidence/experiment records saved and fresh key-free descriptor input prepared; baseline image/ZIP preserved.
+**Completed:** candidate923db91 built/tested/published/anonymously verified; actual ZIP schema/byte-binding/body match passed and evidence saved. Two user-reported upload IDs/statuses recorded; organizer support draft prepared.
 
-**Current state:** baseline970160 reported0.0581. Candidate923db91 is public and anonymously verified,with new descriptor body ready; no fresh proof/ZIP/upload/score yet. Program logs are withheld per user; specific baseline failures are unknown. Synthetic/interface checks do not establish a score gain.
+**Current state:** baseline970160 reported0.0581. User reports 977195 Submitting and 975357 Cancelled, with daily 1/1 and total 3/23 used. The local candidate ZIP is valid; uploaded bytes, intake/scheduling and cancellation reason remain unverified. Candidate has no reported score. No upload performed by the agent.
 
-**Next action:** user runs official hidden-prompt packer/checker for the new candidate directory,then root validates the actual ZIP. Obtain concrete upload approval and review current attempt availability before submission.
+**Next action:** contact organizers with 977195/975357 and visible statuses, requesting intake/scheduling confirmation and cancellation reason before another upload; draft is under runs/dev-candidate-923db91. No secrets or proof attachments.
 
-**Deadline risk:** no local genuine House service and withheld logs limit diagnosis; the candidate's mathematical correctness and score remain unmeasured. Hosted confinement does not prove organizer-kernel portability. Daily upload limits and manual dispatch reduce iteration time before October 13 17:29 IST. The first reported score provides a baseline; a next approved scored candidate is the highest-priority measurement.
+**Deadline risk:** refreshed FAQ requires last Development runs to start by October 12, 20:00 UTC (October 13, 01:30 IST), earlier than the general upload cutoff. Pending intake/scheduling needs prompt organizer clarification. Local genuine House access/logs remain unavailable; no measured candidate improvement or organizer-kernel portability proof.

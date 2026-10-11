@@ -240,6 +240,14 @@ The fresh input body is `runs/dev-candidate-923db91/descriptor-body.json`: 622 b
 
 Use the two candidate pack/check commands in README.md. Expected result: a new ZIP containing exactly `submission.json` and `team-claim.json`, then `zip_structure_and_byte_binding: passed`. This validates structure and byte binding; organizers authenticate the proof, run House and measure the score. Packing invokes no model or generated task code and launches no hosted job. A concrete validated ZIP and current attempt allowance must be reviewed before requesting its separate upload approval.
 
+## October 12: separate packaging, queue status and scoring
+
+The real candidate ZIP now passes local schema/Team 709 byte-binding/body-match checks. Its SHA256 is `9ff3ffd20e1d6e7292bc0bce2c77198d5f8b0a740d2339cc7bb796a3c4652466`; it remains unchanged since October 11. These checks establish that this local archive consistently names our tested image. They do not establish organizer authentication or that a particular uploaded record contains these same bytes.
+
+The user-pasted portal table reports 977195 Submitting and 975357 Cancelled, with 1/1 daily and 3/23 total uploads used. A status is an observation of the platform workflow, not a finance correctness metric. We cannot distinguish queue waiting, intake review or an infrastructure hold from that text alone, and cancellation does not tell us its cause. Sending the same ZIP again would add another attempt without supplying diagnostic information.
+
+The official submission guide directs stuck-upload questions to organizers with IDs/status before another attempt. A support draft is saved under `runs/dev-candidate-923db91/`; it is not sent. It asks whether the pending ID has passed intake and is scheduled before the FAQ's last-run-start cutoff, and asks why the other ID was cancelled. It contains no Team Key or proof. Preserve source/image/ZIP while requesting clarification so the pending score can be connected to a stable candidate. Record the organizer reply before changing code based on a suspected infrastructure problem.
+
 ## Study roadmap after the immediate blocker
 
 1. Trace one complete mocked run and one real House task through the modules; draw the data, credentials and control-flow boundaries.

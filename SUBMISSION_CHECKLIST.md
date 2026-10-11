@@ -1,6 +1,6 @@
 # Submission readiness
 
-Target: a validated Development artifact by October 11–12. Registration/Development closes October 12, 23:59 AoE (**October 13, 17:29 IST**); Final closes October 25, 23:59 AoE. Check the authenticated website for portal availability and dated amendments.
+Target: a validated Development artifact by October 11–12. Registration/Development upload close is October 12, 23:59 AoE (**October 13, 17:29 IST**). Refreshed FAQ additionally says last Development runs start by **October 12, 20:00 UTC (October 13, 01:30 IST)**; clarify pending-run scheduling now. Final closes October 25, 23:59 AoE. Check the authenticated website for availability and dated amendments.
 
 ## Accounts and access
 
@@ -52,7 +52,10 @@ Target: a validated Development artifact by October 11–12. Registration/Develo
 
 - [x] Candidate source `923db91` passed no-publish Linux run38071411004 and local evidence readback; all86 public inspections completed,208/226 files,zero reader errors. This is input/runtime compatibility, not finance performance.
 - [x] Candidate923db91 published after concrete approval in release38072118037; inventory/provenance verified. Digest ending2e2ce3a39866...c0c647a1 anonymously pulled in38072466285; tested/pushed/pulled IDs match. Evidence readback and independent audit passed. Exact digest is recorded in EXPERIMENTS.md.
-- [ ] Fresh candidate descriptor/proof/ZIP generated and validated separately; preserve the uploaded baseline ZIP unchanged.
+- [x] Actual candidate ZIP generated and validated October 11/12: 1,213 bytes, SHA256 `9ff3ffd20e1d6e7292bc0bce2c77198d5f8b0a740d2339cc7bb796a3c4652466`; schema/Team 709 byte binding/prepared-body match pass. Baseline ZIP preserved. HMAC authenticity remains organizer-only.
+- [x] User requests agent upload October 11/12; agent performed none due browser verification block and then existing-upload triage. User-pasted statuses: 977195 Submitting, 975357 Cancelled; daily 1/1, total 3/23. Exact uploaded bytes/current live state not independently verified.
+- [ ] Organizers confirm 977195 intake/scheduling and explain 975357 cancellation; key-free draft prepared, not sent. Avoid another attempt meanwhile.
+- [ ] Confirm last-run scheduling against refreshed FAQ: October 12, 20:00 UTC (October 13, 01:30 IST) run-start cutoff, earlier than general upload close.
 
 - [x] User approved the first concrete ZIP upload on October9; subsequent artifacts still require approval.
 - [x] First upload used designated account sanchayata-nayal and Development; submission970160, initiallySubmitting, October9 01:58IST; receipt saved.
@@ -63,4 +66,4 @@ Target: a validated Development artifact by October 11–12. Registration/Develo
 
 Official references: [submission guide](https://www.agenthon.net/guides/submission-format/), [Track CLI](https://github.com/Agenthon-2026/track1-coding-public/blob/main/SUBMISSION_CLI.md), [House model](https://github.com/Agenthon-2026/Agenthon2026-public/blob/main/docs/HOUSE-MODEL.md), [runtime](https://github.com/Agenthon-2026/Agenthon2026-public/blob/main/docs/DEVELOPMENT-RUNTIME.md), [team proof](https://github.com/Agenthon-2026/Agenthon2026-public/blob/main/starter-packs/track1/TEAM-CLAIM.md).
 
-Linux validation: repository/source push/checks, MIT/private release, public container visibility and anonymous-pull checks were explicitly authorized. Included allowance and $0 paid-overage stops were verified before dispatch. Baseline release/pull 37833749802/37835983532 and candidate release/pull 38072118037/38072466285 passed; actual evidence is recorded in EXPERIMENTS.md. Synthetic/mocked checks do not establish genuine House task performance. First ZIP upload was approved and created 970160. Candidate publication/pull approval has been used; its new competition upload still requires concrete approval.
+Linux validation: repository/source push/checks, MIT/private release, public container visibility and anonymous-pull checks were explicitly authorized. Included allowance and $0 paid-overage stops were verified before dispatch. Baseline release/pull 37833749802/37835983532 and candidate release/pull 38072118037/38072466285 passed; actual evidence is recorded in EXPERIMENTS.md. Synthetic/mocked checks do not establish genuine House task performance. First ZIP upload was approved and created 970160. Candidate publication/pull and later upload requests were authorized; no agent upload occurred. Resolve reported 977195/975357 with organizers before another attempt; future distinct artifacts still require concrete approval.
